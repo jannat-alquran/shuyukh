@@ -150,7 +150,7 @@ footer a{color:var(--teal);font-weight:800}
 @media(max-width:520px){
   :root{--fs:16.5px}
   .hero h2{font-size:1.32rem}
-  .brand h1{font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .brand h1{font-size:.95rem;white-space:normal;line-height:1.25;max-height:2.5em;overflow:hidden}
   .brand{min-width:0;overflow:hidden}
   .brand p{display:none}
   .logo{width:38px;height:38px;font-size:1rem}
@@ -289,7 +289,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     h += '<section class="hero">';
     h += '<div class="verse">﴿يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ﴾</div>';
     h += '<h2>'+esc(t("hero_h"))+'</h2><p>'+esc(t("hero_p"))+'</p>';
-    h += '<div class="stats"><div class="stat"><b>'+S.length+'</b>'+esc(t("sheikhs"))+'</div><div class="stat"><b>'+SERIES.length+'</b>'+esc(t("series"))+'</div><div class="stat"><b>'+TOPICS.length+'</b>'+esc(t("topics"))+'</div></div>';
+    h += '<div class="stats"><div class="stat"><b>'+S.length+'</b> <span>'+esc(t("sheikhs"))+'</span></div><div class="stat"><b>'+SERIES.length+'</b> <span>'+esc(t("series"))+'</span></div><div class="stat"><b>'+TOPICS.length+'</b> <span>'+esc(t("topics"))+'</span></div></div>';
     h += '</section>';
     h += '<h3 class="sec">'+esc(t("daily"))+'</h3>';
     h += '<a class="row" href="#/series/'+daily.sid+'/'+daily.pid+'"><div class="play">'+playIcon()+'</div><div class="t"><b>'+esc(daily.title)+'</b><small>'+esc(daily.sname)+' • '+esc(daily.g)+'</small></div></a>';
@@ -614,4 +614,4 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
 
 </script>
 </body>
-</html>
+            </html>
