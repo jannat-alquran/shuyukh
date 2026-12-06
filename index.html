@@ -178,7 +178,7 @@ footer a{color:var(--teal);font-weight:800}
     <a href="https://miraj-7ng.pages.dev" target="_blank" rel="noopener">مِعراج للكتب</a>
     <a href="https://sami-chess.pages.dev" target="_blank" rel="noopener">موسوعة الشطرنج</a>
   </div>
-  <div class="counters"><span>👁 <b id="c-visits">—</b> <span id="visitsLabel">زائر</span></span><span>⬇ <b id="c-installs">—</b> <span id="installsLabel">تثبيت</span></span></div>
+  <div class="counters"><span>👁 <b id="c-visits-v2">—</b> <span id="visitsLabel">زائر</span></span><span>⬇ <b id="c-installs">—</b> <span id="installsLabel">تثبيت</span></span></div>
   <div id="foot1">موسوعة الشيوخ — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>
   <div id="foot2">© سامي صالح 2026 — جميع الحقوق محفوظة</div>
 </footer>
@@ -490,11 +490,19 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     fetch(CAPI+"/get/shuyukh-site/"+key).then(function(r){ return r.json(); }).then(function(d){ paintCount("c-"+key, d.value||0); }).catch(function(){ paintCount("c-"+key, 0); });
   }
   function counters(){
+    var qs = new URLSearchParams(location.search);
+    var owner = false;
+    try{
+      if(qs.get("owner")==="1"){ localStorage.setItem("sh_owner","1"); }
+      owner = localStorage.getItem("sh_owner")==="1";
+    }catch(e){}
+    var test = qs.get("test")==="1" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     countGet("installs");
+    if(owner || test){ countGet("visits-v2"); return; }
     var today = new Date().toISOString().slice(0,10);
     var seen = null;
     try{ seen = localStorage.getItem(V_KEY); }catch(e){}
-    if(seen === today){ countGet("visits"); } else { countHit("visits"); try{ localStorage.setItem(V_KEY, today); }catch(e){} }
+    if(seen === today){ countGet("visits-v2"); } else { countHit("visits-v2"); try{ localStorage.setItem(V_KEY, today); }catch(e){} }
   }
 
   /* ---------------- language, theme, boot ---------------- */
