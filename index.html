@@ -146,7 +146,8 @@ footer a{color:var(--teal);font-weight:800}
 @media(max-width:520px){
   :root{--fs:16.5px}
   .hero h2{font-size:1.32rem}
-  .brand h1{font-size:1.02rem;white-space:nowrap}
+  .brand h1{font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .brand{min-width:0;overflow:hidden}
   .brand p{display:none}
   .logo{width:38px;height:38px;font-size:1rem}
   .iconbtn{width:36px;height:36px;border-radius:11px;font-size:.95rem}
