@@ -131,6 +131,11 @@ footer a{color:var(--teal);font-weight:800}
 .crumb{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:800;color:var(--teal);margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--txt);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:.85rem;font-weight:800;opacity:0;transition:.25s;z-index:200;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.langmenu{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}
+.langmenu button{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.86rem;font-weight:700;color:var(--txt)}
+.langmenu button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.counters{display:flex;gap:14px;justify-content:center;margin-bottom:10px;font-size:.82rem;font-weight:700;color:var(--mut)}
+.counters b{color:var(--teal);font-weight:900}
 .hide{display:none!important}
 @media(max-width:520px){
   body{font-size:16.5px}
@@ -150,13 +155,17 @@ footer a{color:var(--teal);font-weight:800}
       </a>
       <div class="brand">
         <h1>موسوعة الشيوخ</h1>
-        <p>خطب ودروس وسلاسل من القنوات الرسمية</p>
+        <p id="tagline">خطب ودروس وسلاسل من القنوات الرسمية</p>
       </div>
       <button class="iconbtn" id="favBtn" aria-label="مفضلتي">★<span class="badge" id="favCount">0</span></button>
+      <button class="iconbtn" id="langBtn" aria-label="اللغة">🌐</button>
       <button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر">🌙</button>
     </div>
     <div class="search">
       <input id="q" type="search" autocomplete="off" placeholder="ابحث باسم شيخ أو عنوان سلسلة أو موضوع…" aria-label="بحث">
+    </div>
+    <div class="langmenu hide" id="langMenu">
+      <button data-lang="ar">العربية</button><button data-lang="en">English</button><button data-lang="fr">Français</button><button data-lang="es">Español</button><button data-lang="tr">Türkçe</button><button data-lang="id">Bahasa Indonesia</button><button data-lang="ur">اردو</button>
     </div>
   </div>
 </header>
@@ -169,18 +178,19 @@ footer a{color:var(--teal);font-weight:800}
     <a href="https://miraj-7ng.pages.dev" target="_blank" rel="noopener">مِعراج للكتب</a>
     <a href="https://sami-chess.pages.dev" target="_blank" rel="noopener">موسوعة الشطرنج</a>
   </div>
-  <div>موسوعة الشيوخ — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>
-  <div>© سامي صالح 2026 — جميع الحقوق محفوظة</div>
+  <div class="counters"><span>👁 <b id="c-visits">—</b> <span id="visitsLabel">زائر</span></span><span>⬇ <b id="c-installs">—</b> <span id="installsLabel">تثبيت</span></span></div>
+  <div id="foot1">موسوعة الشيوخ — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>
+  <div id="foot2">© سامي صالح 2026 — جميع الحقوق محفوظة</div>
 </footer>
 <div class="toast" id="toast"></div>
 
 <script>
-const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"السيرة والتدبر والرقائق","grad":"linear-gradient(135deg,#1e3a8a,#0f172a)","ch":"https://www.youtube.com/@samirmoustafa","bio":"داعية إسلامي متميز بأسلوبه التربوي العميق في شرح السيرة النبوية، وتدبر آيات القرآن الكريم، وأعمال القلوب، وبناء طالب العلم.","groups":{"سلاسل علمية":[["عقيدتنا","PLSUcSqxe9RhyDlHYURbQ8gdwaqKLHSHip"],["فقهيات","PLSUcSqxe9RhzkNxsv07KYmpSyiSd3OfWQ"],["منهجيات","PLSUcSqxe9RhyLef-TbpIhBAuHCbPb57aW"],["الصوفية والتصوف","PLSUcSqxe9Rhy38fhPa3IdVil0AVPNARzl"],["لرمضان استعد","PLSUcSqxe9RhxDXYBqBWm4JmTTXm4Tb4UO"]],"سيرة وتاريخ":[["تاريخ أمتنا الحافل","PLSUcSqxe9RhwfhF_G2Vns0tXugrxvlEPq"],["مع الصحابة والتابعين والعلماء","PLSUcSqxe9Rhx3rvJedt0jwX6t-7bOhZRQ"]],"رقائق وتزكية":[["تذكرة (وعظيات)","PLSUcSqxe9RhwE4iBpmeZWX1seiWpRG76T"]]}},{"id":"huwaini","name":"الشيخ أبو إسحاق الحويني","tag":"علوم الحديث والسيرة","grad":"linear-gradient(135deg,#92400e,#451a03)","ch":"https://www.youtube.com/@aboishaqalheweny","bio":"عالم ومحدّث بارز رحمه الله، اشتهر بدروسه العلمية المؤصلة في شرح صحيح البخاري، وعلوم الحديث، وسيرة الخلفاء والصحابة، والتربية الإيمانية.","groups":{"خطب الجمعة":[["خطب الجمعة","PL8C2CB81C9D22CA72"]],"سلاسل علمية":[["مدرسة الحياة","PLDEC3C061AEEDAFBE"],["رمضان 1432","PLDB02248FB45AF4BE"]],"دروس ومحاضرات":[["قطوف من المحاضرات","PL77380B77D9126B66"],["قضايا هامة ودروس متنوعة","PL2CE2BB0976109D48"],["دروس قناة الناس","PL9D23D62EBDDF2446"],["من تراث الشيخ","PLAABC044EADB50B7F"]],"فتاوى":[["ركن الفتاوى","PL6C2F1A20984637E3"]]}},{"id":"badr","name":"الشيخ محمد بدر","tag":"إصلاح القلوب والآخرة","grad":"linear-gradient(135deg,#1d4ed8,#1e1b4b)","ch":"https://www.youtube.com/@SheikhMohamedBadr","bio":"إمام وخطيب بالأوقاف المصرية، يركز في خطبه وسلاسله على تزكية النفوس، والاستعداد للدار الآخرة، وتدبر القرآن، وأسماء الله الحسنى.","groups":{"سيرة وتاريخ":[["مواقف وعبر من حياة النبي ﷺ","PL8UwzNzHw2CKMh1D5s6IMcON-llry_8CX"],["من عظماء الإسلام","PL8UwzNzHw2CLqlnzeWssAAuxqSxV1Xy26"]],"سلاسل وبرامج":[["برنامج الكلم الطيب (رمضان 2022)","PL8UwzNzHw2CJB9n-BrmyXlNvTrA0303Ai"],["قصة وآية (رمضان 2020)","PL8UwzNzHw2CKWb_vTBzoGRpsGjHfINLZX"],["بودكاست الشيخ محمد بدر","PL8UwzNzHw2CIQWf41_QWVvQdYs7ueOdJ-"],["حلقات منوعة","PL8UwzNzHw2CKz0td5GDt1vu1kimFhdauC"]],"تدبر وقرآن":[["تدبر جزء تبارك","PL8UwzNzHw2CI7ln5Fo9gW4vDFihJon0I3"],["قرآن","PL8UwzNzHw2CKocnWv4tPiM-yhCn5jToxk"]],"رقائق وتزكية":[["أدعية مؤثرة","PL8UwzNzHw2CKfUI7Efre8Ls17eDScfFNM"],["مقاطع قصيرة مؤثرة","PL8UwzNzHw2CKH65upnq5zKIC8b7pTefDQ"]],"فتاوى":[["فتاوى وأحكام","PL8UwzNzHw2CJmXPon6QDrZTFLQNhswJz-"]]}},{"id":"shouman","name":"د. حازم شومان","tag":"توجيه الشباب والتوبة","grad":"linear-gradient(135deg,#0e7490,#0f172a)","ch":"https://www.youtube.com/channel/UCPuLTQ4ftEgpxfdSlN3Guhg","bio":"داعية معروف بخطابه الإيماني الحماسي الموجه للشباب، صاحب السلاسل الشهيرة في تجديد الإيمان، والتوبة الصادقة، وصناعة التغيير.","groups":{"سلاسل علمية":[["سلسلة سلام على إبراهيم","PLJb_oLQXQmrE"],["سلسلة عجائب الصلاة على رسول الله ﷺ","PLHBmmaQQAz8Q"],["برنامج إنه الله","PLL9pJAmkYEqM"],["أيقظ المارد (تدبر سورة الزخرف)","PLVPp4tYPys9OuG7-V_xC1dbk26jbx1w--"]],"برامج إيمانية":[["ليتك معنا (رمضان 1446)","PLVPp4tYPys9O-r-bbM33_ENwU92ffHDiQ"],["بصراحة (رمضان 1446)","PLVPp4tYPys9M8Qn_aq9NuyInhgBdT593a"],["إني آنست نورًا — الموسم 1","PLVPp4tYPys9N8tkIhKqr-EFmsSkFm1pBA"],["إني آنست نورًا — الموسم 2","PLVPp4tYPys9OHGu10HL2cAlnlyYiYVNWK"],["القرآن غيرني","PLVPp4tYPys9Pjtdub5xKrQIfAqMpbEN8m"],["نهاية العالم","PLVPp4tYPys9Pp5h5-_rfq6AVeQDHlXkJd"],["هزة أرضية","PLVPp4tYPys9M0vJkvBhLsKPJbXEhAZDZV"],["أصل الحكاية","PLVPp4tYPys9MMooskDedOvzAidiO9Nihb"],["بودكاست كيف الطريق","PLVPp4tYPys9MggYMBn8VeeclyPXWvv-g-"]],"رقائق وتزكية":[["دقيقة أمل","PLVPp4tYPys9NdgHNsNoe3v0-TVInTeh1_"]]}},{"id":"saydah","name":"الشيخ أيمن صيدح","tag":"التزكية والأسرة والأخلاق","grad":"linear-gradient(135deg,#4338ca,#0f172a)","ch":"https://www.youtube.com/@tv_saydah8752","bio":"خطيب وداعية تربوي، عُرف بسلاسله المؤثرة في تزكية النفوس، وبر الوالدين، وبناء الأسرة المسلمة، ومنازل السائرين إلى الله.","groups":{"المكتبة الكاملة":[["جميع الخطب والدروس والمحاضرات (كل فيديوهات القناة)","UUW1RtYAsgcNNJSQl8QWg0-A"]]}}];
+const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"السيرة والتدبر والرقائق","grad":"linear-gradient(135deg,#1e3a8a,#0f172a)","ch":"https://www.youtube.com/@samirmoustafa","bio":"داعية إسلامي متميز بأسلوبه التربوي العميق في شرح السيرة النبوية، وتدبر آيات القرآن الكريم، وأعمال القلوب، وبناء طالب العلم.","groups":{"سلاسل علمية":[["عقيدتنا","PLSUcSqxe9RhyDlHYURbQ8gdwaqKLHSHip"],["فقهيات","PLSUcSqxe9RhzkNxsv07KYmpSyiSd3OfWQ"],["منهجيات","PLSUcSqxe9RhyLef-TbpIhBAuHCbPb57aW"],["الصوفية والتصوف","PLSUcSqxe9Rhy38fhPa3IdVil0AVPNARzl"],["لرمضان استعد","PLSUcSqxe9RhxDXYBqBWm4JmTTXm4Tb4UO"]],"سيرة وتاريخ":[["تاريخ أمتنا الحافل","PLSUcSqxe9RhwfhF_G2Vns0tXugrxvlEPq"],["مع الصحابة والتابعين والعلماء","PLSUcSqxe9Rhx3rvJedt0jwX6t-7bOhZRQ"]],"رقائق وتزكية":[["تذكرة (وعظيات)","PLSUcSqxe9RhwE4iBpmeZWX1seiWpRG76T"]]}},{"id":"huwaini","name":"الشيخ أبو إسحاق الحويني","tag":"علوم الحديث والسيرة","grad":"linear-gradient(135deg,#92400e,#451a03)","ch":"https://www.youtube.com/@aboishaqalheweny","bio":"عالم ومحدّث بارز رحمه الله، اشتهر بدروسه العلمية المؤصلة في شرح صحيح البخاري، وعلوم الحديث، وسيرة الخلفاء والصحابة، والتربية الإيمانية.","groups":{"خطب الجمعة":[["خطب الجمعة","PL8C2CB81C9D22CA72"]],"سلاسل علمية":[["مدرسة الحياة","PLDEC3C061AEEDAFBE"],["رمضان 1432","PLDB02248FB45AF4BE"]],"دروس ومحاضرات":[["قطوف من المحاضرات","PL77380B77D9126B66"],["قضايا هامة ودروس متنوعة","PL2CE2BB0976109D48"],["دروس قناة الناس","PL9D23D62EBDDF2446"],["من تراث الشيخ","PLAABC044EADB50B7F"]],"فتاوى":[["ركن الفتاوى","PL6C2F1A20984637E3"]]}},{"id":"badr","name":"الشيخ محمد بدر","tag":"إصلاح القلوب والآخرة","grad":"linear-gradient(135deg,#1d4ed8,#1e1b4b)","ch":"https://www.youtube.com/@SheikhMohamedBadr","bio":"إمام وخطيب بالأوقاف المصرية، يركز في خطبه وسلاسله على تزكية النفوس، والاستعداد للدار الآخرة، وتدبر القرآن، وأسماء الله الحسنى.","groups":{"سيرة وتاريخ":[["مواقف وعبر من حياة النبي ﷺ","PL8UwzNzHw2CKMh1D5s6IMcON-llry_8CX"],["من عظماء الإسلام","PL8UwzNzHw2CLqlnzeWssAAuxqSxV1Xy26"]],"سلاسل وبرامج":[["برنامج الكلم الطيب (رمضان 2022)","PL8UwzNzHw2CJB9n-BrmyXlNvTrA0303Ai"],["قصة وآية (رمضان 2020)","PL8UwzNzHw2CKWb_vTBzoGRpsGjHfINLZX"],["بودكاست الشيخ محمد بدر","PL8UwzNzHw2CIQWf41_QWVvQdYs7ueOdJ-"],["حلقات منوعة","PL8UwzNzHw2CKz0td5GDt1vu1kimFhdauC"]],"تدبر وقرآن":[["تدبر جزء تبارك","PL8UwzNzHw2CI7ln5Fo9gW4vDFihJon0I3"],["قرآن","PL8UwzNzHw2CKocnWv4tPiM-yhCn5jToxk"]],"رقائق وتزكية":[["أدعية مؤثرة","PL8UwzNzHw2CKfUI7Efre8Ls17eDScfFNM"],["مقاطع قصيرة مؤثرة","PL8UwzNzHw2CKH65upnq5zKIC8b7pTefDQ"]],"فتاوى":[["فتاوى وأحكام","PL8UwzNzHw2CJmXPon6QDrZTFLQNhswJz-"]]}},{"id":"shouman","name":"د. حازم شومان","tag":"توجيه الشباب والتوبة","grad":"linear-gradient(135deg,#0e7490,#0f172a)","ch":"https://www.youtube.com/channel/UCPuLTQ4ftEgpxfdSlN3Guhg","bio":"داعية معروف بخطابه الإيماني الحماسي الموجه للشباب، صاحب السلاسل الشهيرة في تجديد الإيمان، والتوبة الصادقة، وصناعة التغيير.","groups":{"سلاسل علمية":[["سلسلة سلام على إبراهيم","PLJb_oLQXQmrE"],["سلسلة عجائب الصلاة على رسول الله ﷺ","PLHBmmaQQAz8Q"],["برنامج إنه الله","PLL9pJAmkYEqM"],["أيقظ المارد (تدبر سورة الزخرف)","PLVPp4tYPys9OuG7-V_xC1dbk26jbx1w--"]],"برامج إيمانية":[["ليتك معنا (رمضان 1446)","PLVPp4tYPys9O-r-bbM33_ENwU92ffHDiQ"],["بصراحة (رمضان 1446)","PLVPp4tYPys9M8Qn_aq9NuyInhgBdT593a"],["إني آنست نورًا — الموسم 1","PLVPp4tYPys9N8tkIhKqr-EFmsSkFm1pBA"],["إني آنست نورًا — الموسم 2","PLVPp4tYPys9OHGu10HL2cAlnlyYiYVNWK"],["القرآن غيرني","PLVPp4tYPys9Pjtdub5xKrQIfAqMpbEN8m"],["نهاية العالم","PLVPp4tYPys9Pp5h5-_rfq6AVeQDHlXkJd"],["هزة أرضية","PLVPp4tYPys9M0vJkvBhLsKPJbXEhAZDZV"],["أصل الحكاية","PLVPp4tYPys9MMooskDedOvzAidiO9Nihb"],["بودكاست كيف الطريق","PLVPp4tYPys9MggYMBn8VeeclyPXWvv-g-"]],"رقائق وتزكية":[["دقيقة أمل","PLVPp4tYPys9NdgHNsNoe3v0-TVInTeh1_"]]}},{"id":"saydah","name":"الشيخ أيمن صيدح","tag":"التزكية والأسرة والأخلاق","grad":"linear-gradient(135deg,#4338ca,#0f172a)","ch":"https://www.youtube.com/@tv_saydah8752","bio":"خطيب وداعية تربوي، عُرف بسلاسله المؤثرة في تزكية النفوس، وبر الوالدين، وبناء الأسرة المسلمة، ومنازل السائرين إلى الله.","groups":{"المكتبة الكاملة":[["جميع الخطب والدروس والمحاضرات (كل فيديوهات القناة)","UUW1RtYAsgcNNJSQl8QWg0-A"]]}},{"name":"الشيخ محمد متولي الشعراوي","tag":"إمام الدعاة وتفسير القرآن","grad":"linear-gradient(135deg,#0f766e,#052e2b)","ch":"https://www.youtube.com/@alsharawiofficial","bio":"إمام الدعاة، عالم ومفسّر، قرّب معاني القرآن لملايين الناس بخواطره التي تُذاع حتى اليوم، وله مدرسة في التفسير والبيان.","id":"sharawi","groups":{"تفسير وقرآن":[["تفسير القرآن الكريم","PLjdstnTfkW8hJMrQjWKr6778sh9wb11oU"],["تفسير قصار السور","PLjdstnTfkW8gJ2f8TkQ7rD--a0sYtwIGA"],["القصص القرآني","PLjdstnTfkW8jgMWeInw8Qg6d4SY9Qvd8U"]],"سلاسل علمية":[["خواطر الشيخ الشعراوي","PLjdstnTfkW8g-sv4JcjNQAlNVpgRHSggM"],["برنامج خواطر إيمانية","PLjdstnTfkW8hOaXbg9hMK5JRENO7fDyXc"]],"سيرة وتاريخ":[["قصص الأنبياء","PLjdstnTfkW8jchY-Oa9pNdXhsFH8XTMVg"]],"رقائق وتزكية":[["مختارات","PLjdstnTfkW8h4SQGIp5DMOl7-Yg1TUV82"],["حديث الشعراوي","PLjdstnTfkW8g9WqHG7geFCHGrAbzdxpOV"]]}},{"name":"الشيخ محمد حسان","tag":"السنة والسيرة والتفسير","grad":"linear-gradient(135deg,#7c2d12,#1c1917)","ch":"https://www.youtube.com/channel/UCr4Kz8-cozLWzGYa1WICePw","bio":"داعية مصري وأستاذ في السنة النبوية، معروف بخطبه ومحاضراته في العقيدة والسيرة وتفسير القرآن وتربية الأجيال.","id":"hassan","groups":{"تفسير وقرآن":[["تفسير سورة النساء (برنامج التفسير)","PLJ_jQ00iyl218khjpmjCtRiYy4gf1LHSc"],["تفسير سورة المائدة (برنامج التفسير)","PLJ_jQ00iyl22IiIgmrcxnFQGaV9xduct3"]],"سيرة وتاريخ":[["برنامج سيرة الحبيب ﷺ","PLJ_jQ00iyl20KRJBU7cq25S0c5ZEZrFyB"]],"برامج إيمانية":[["برنامج لطائف رمضان 1447 هـ","PLJ_jQ00iyl20p04B-fuqEoODyGnlBhk-Z"],["بودكاست النداء ( الموسم الرابع )","PLJ_jQ00iyl23ohz893Sr9J6yXwpX95bf6"],["دعاء رمضان","PLJ_jQ00iyl23XeVFKgoGk4jSh1zmgzFNE"],["لقاءات خاصة","PLJ_jQ00iyl22a4POqfVUG_4GTV14RpcId"]]}},{"name":"الشيخ محمد بن صالح العثيمين","tag":"الفقه وأصوله والفتوى","grad":"linear-gradient(135deg,#1e3a8a,#0b1220)","ch":"https://www.youtube.com/@ALUthaymeen","bio":"فقيه وأصولي، عضو هيئة كبار العلماء، صاحب «الشرح الممتع على زاد المستقنع»، ودروسه العلمية المؤصلة في الفقه والعقيدة.","id":"uthaymeen","groups":{"سلاسل علمية":[["كتاب الجنائز ( مدخل لكتاب الجنائز ) - الشرح الممتع على زاد المستقنع - الشيخ محمد بن صالح العثيمين - مشروع كبار العلماء","PLP0d2ugMIBds"],["كتاب الصلاة ( باب صلاة الجمعة ) - الشرح الممتع على زاد المستقنع - الشيخ محمد بن صالح العثيمين - مشروع كبار العلماء","PLNVXMmYCBbg0"],["كتاب الصلاة ( باب صلاة العيدين ) - الشرح الممتع على زاد المستقنع - الشيخ محمد بن صالح العثيمين - مشروع كبار العلماء","PLB_-onWoMv9I"],["كتاب الصلاة ( باب صلاة الاستسقاء ) - الشرح الممتع على زاد المستقنع - الشيخ محمد بن صالح العثيمين - مشروع كبار العلماء","PLLZGmKYBcJ2E"],["كتاب الصلاة (القسم الثاني)- الشرح الممتع على زاد المستقنع - الشيخ محمد بن صالح العثيمين - مشروع كبار العلماء","PLcH0u63Cd53E"]],"دروس ومحاضرات":[["الأذكار والأدعية - فوائد الخطب والمحاضرات - الشيخ محمد بن صالح العثيمين - مشروع كبار العلماء","PLXS0usquloW85fngCELvU5bhqpf-b9u4M"],["مساوئ الأخلاق - فوائد الخطب والمحاضرات - الشيخ محمد بن صالح العثيمين - مشروع كبار العلماء","PLXS0usquloW8e1MuD-3-_GzEfY3IRLRRg"],["الصور وأحكامها - فوائد الخطب والمحاضرات - الشيخ محمد بن صالح العثيمين - مشروع كبار العلماء","PLXS0usquloW8C-CT6mB43HaWs3boE-0UW"]]}},{"name":"الشيخ سعيد الكملي","tag":"الفقه المالكي وعلوم الحديث","grad":"linear-gradient(135deg,#065f46,#0b1220)","ch":"https://www.youtube.com/@elkamali","bio":"عالم مغربي، يشرح موطأ الإمام مالك وعلوم الحديث، وله مجالس ومحاضرات في السيرة والرقائق وحفظ القرآن.","id":"kamali","groups":{"سلاسل علمية":[["مجالس الموطأ - كتاب الجامع","PLFkuO76ICjPmWI-3Se9r7zv-jlPqzkX6Q"],["مجالس الموطأ | الشيخ سعيد الكملي","PLFkuO76ICjPljROhOWwZ-z9Jzc81KuxFf"],["حفظ القرأن","PLFkuO76ICjPlyokqSyhP9_rkdZ__MxGrU"]],"سيرة وتاريخ":[["سلسلة سيرة الحبيب ـ الشيخ سعيد الكملي","PLFkuO76ICjPkxCbn7PrDvMpio4oHlT2om"],["إسوة حسنة: ﷺ ـ الشيخ سعيد الكملي","PLFkuO76ICjPmw_LkCYPJI6E79mvBlLZQT"]],"رقائق وتزكية":[["نصائح من ذهب","PLFkuO76ICjPmh5JswtEKws6YG4-9Ttc33"],["من أجمل المحاضرات / شرح لامية ابن الوردي للشيخ سعيد الكملي","PLFkuO76ICjPkhtq5s22uS_v9t3HnPUOIQ"]],"برامج إيمانية":[["برنامج آية وحكاية","PLFkuO76ICjPmXSX0AOmy60e39KmeRD2Rt"]]}},{"name":"د. عمر عبد الكافي","tag":"تدبر القرآن وأعمال القلوب","grad":"linear-gradient(135deg,#4c1d95,#0f172a)","ch":"https://www.youtube.com/@abdelkafytube","bio":"داعية مصري معروف ببرامجه الإيمانية ومحاضراته في تدبر القرآن والسيرة وأعمال القلوب وبناء الأسرة المسلمة.","id":"abdelkafy","groups":{"برامج إيمانية":[["برنامج \"مع القرآن\" رمضان 2026","PL7PzPXcv-qiyKo3RXOQjBR_ehPCx4RYkx"],["برنامج \"لا إله إلا الله\" رمضان 2025","PL7PzPXcv-qiwgoGrHFK_yISXKt-vDaD1C"],["برنامج بيوت","PL7PzPXcv-qizuiYT7suKfyPXCwRrF56aT"],["النبي الإنسان","PL7PzPXcv-qiyQmC9Dv8o1hbiysiT0SutU"],["نفحات رمضانية","PL7PzPXcv-qiwQIIE8au-0zBNEZzdeEdo2"],["برنامج قلوب | رمضان 2022","PL7PzPXcv-qiwR6Ec3fPisjFJRgWglsjBQ"]],"رقائق وتزكية":[["أذكار الصباح و المساء","PL7PzPXcv-qiweRDF3oCRq-EeubRyK3DO0"],["أدعية ليلة القدر مع الشيخ عمر عبد الكافي","PL7PzPXcv-qizJIzhZGoLssVQuQJUstoAn"]],"دروس ومحاضرات":[["أسئلة و أجوبة مع الدكتور عمر عبد الكافي","PL7PzPXcv-qiwfCq1nCbu9rafHFQH3liaX"]]}}];
 </script>
 <script>
 (function(){
   "use strict";
-  var FAV_KEY="sh_favs_v2", REC_KEY="sh_recent_v2", TH_KEY="sh_theme";
+  var FAV_KEY="sh_favs_v2", REC_KEY="sh_recent_v2", TH_KEY="sh_theme", LG_KEY="sh_lang", V_KEY="sh_visit_day";
   var S = SHEIKHS;
   var byId = {};
   var SERIES = [];
@@ -199,6 +209,20 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
   var toastEl = document.getElementById("toast");
   var deferredPrompt = null;
 
+  /* ---------------- languages ---------------- */
+  var LANGS = [["ar","العربية"],["en","English"],["fr","Français"],["es","Español"],["tr","Türkçe"],["id","Bahasa Indonesia"],["ur","اردو"]];
+  var T = {
+    ar:{tagline:"خطب ودروس وسلاسل من القنوات الرسمية",search:"ابحث باسم شيخ أو عنوان سلسلة أو موضوع…",hero_h:"خطب ودروس وسلاسل علمية",hero_p:"مكتبة مرتبة لأبرز الدعاة، تُعرض مباشرة من قنواتهم الرسمية على يوتيوب. اختر شيخًا أو موضوعًا وابدأ الاستماع.",sheikhs:"شيخ",series:"سلسلة",topics:"موضوع",daily:"ابدأ بسلسلة النهارده",by_topic:"تصفح بالموضوع",sheikhs_h:"الشيوخ",recent:"آخر ما استمعت",favs:"مفضلتي",fav_added:"اتضافت لمفضلتك ★",fav_removed:"اتشالت من مفضلتك",home:"→ الرئيسية",all_sheikhs:"→ كل الشيوخ",channel:"القناة الرسمية",share:"مشاركة",play:"تشغيل",yt:"افتح على يوتيوب",cover:"اضغط للتشغيل — القائمة كاملة من القناة الرسمية",more:"سلاسل أخرى لنفس الشيخ",note_sheikh:"الشيخ",note_group:"القسم",note_rights:"المادة تُشغَّل من قناة الشيخ الرسمية على يوتيوب، والحقوق لأصحابها.",rights:"<b>حقوق المحتوى:</b> الموسوعة لا تستضيف ولا تعيد رفع أي مادة مرئية أو مسموعة. كل المشغلات تعرض المحتوى مباشرة من القنوات الرسمية لأصحابه على يوتيوب، والحقوق تعود لهم. الموسوعة مجانية وبلا إعلانات، وتحتاج اتصالًا بالإنترنت للتشغيل.",results:"نتائج البحث عن",nores_t:"مفيش نتائج",nores_p:"جرّب كلمة تانية زي «السيرة» أو «التوبة» أو اسم شيخ.",favs_empty_t:"مفضلتك فاضية",favs_empty_p:"دوس على النجمة ★ جنب أي سلسلة وهتلاقيها هنا على طول، حتى لو قفلت الموقع.",inst_t:"ثبّت الموسوعة على شاشتك",inst_p:"زي أي تطبيق، تفتح بضغطة من غير ما تدور على الرابط.",inst_1:"أندرويد: من قائمة المتصفح ⋮ اختار «إضافة إلى الشاشة الرئيسية».",inst_2:"آيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».",inst_3:"كمبيوتر (كروم): أيقونة التثبيت ⊕ في شريط العنوان.",inst_btn:"ثبّت التطبيق",visitors:"زائر",installs:"تثبيت",foot1:"موسوعة الشيوخ — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية",foot2:"© سامي صالح 2026 — جميع الحقوق محفوظة",lang:"اللغة",notfound_t:"الصفحة مش موجودة",notfound_b:"ارجع للرئيسية",content_note:"مواد الشيوخ صوتية بالعربية.",lang_note:"واجهة الموقع بالعربية فقط للمحتوى، والترجمة للواجهة."},
+    en:{tagline:"Sermons, lessons and series from official channels",search:"Search a scholar, a series or a topic…",hero_h:"Sermons, lessons and study series",hero_p:"A curated library of leading preachers, played directly from their official YouTube channels. Pick a scholar or a topic and start listening.",sheikhs:"scholars",series:"series",topics:"topics",daily:"Start with today's series",by_topic:"Browse by topic",sheikhs_h:"Scholars",recent:"Recently played",favs:"My favourites",fav_added:"Added to favourites ★",fav_removed:"Removed from favourites",home:"→ Home",all_sheikhs:"→ All scholars",channel:"Official channel",share:"Share",play:"Play",yt:"Open on YouTube",cover:"Tap to play — the full playlist from the official channel",more:"More series by this scholar",note_sheikh:"Scholar",note_group:"Section",note_rights:"The material plays from the scholar's official YouTube channel; all rights belong to its owners.",rights:"<b>Content rights:</b> this library hosts nothing. Every player streams directly from the owner's official YouTube channel. The site is free, has no ads, and needs an internet connection to play.",results:"Results for",nores_t:"No results",nores_p:"Try another word such as “Seerah”, “Repentance”, or a scholar's name.",favs_empty_t:"Your favourites are empty",favs_empty_p:"Tap the ★ next to any series and it will stay here, even after you close the site.",inst_t:"Install the library on your screen",inst_p:"Like an app: one tap to open, no searching for the link.",inst_1:"Android: browser menu ⋮ → “Add to Home screen”.",inst_2:"iPhone: Share → “Add to Home Screen”.",inst_3:"Desktop Chrome: the install icon ⊕ in the address bar.",inst_btn:"Install the app",visitors:"visitors",installs:"installs",foot1:"Encyclopedia of Scholars — a ongoing charity • All material plays from the owners' official channels",foot2:"© Sami Saleh 2026 — All rights reserved",lang:"Language",notfound_t:"Page not found",notfound_b:"Back to home",content_note:"The scholars' audio material is in Arabic.",lang_note:"Interface translated; the content itself is Arabic audio."},
+    fr:{tagline:"Prêches, cours et séries des chaînes officielles",search:"Rechercher un savant, une série ou un thème…",hero_h:"Prêches, cours et séries",hero_p:"Une bibliothèque des grands prédicateurs, lue directement depuis leurs chaînes YouTube officielles. Choisissez un savant ou un thème et écoutez.",sheikhs:"savants",series:"séries",topics:"thèmes",daily:"Commencez par la série du jour",by_topic:"Parcourir par thème",sheikhs_h:"Les savants",recent:"Écoutés récemment",favs:"Mes favoris",fav_added:"Ajouté aux favoris ★",fav_removed:"Retiré des favoris",home:"→ Accueil",all_sheikhs:"→ Tous les savants",channel:"Chaîne officielle",share:"Partager",play:"Lire",yt:"Ouvrir sur YouTube",cover:"Touchez pour lire — la liste complète de la chaîne officielle",more:"Autres séries de ce savant",note_sheikh:"Savant",note_group:"Section",note_rights:"La vidéo est lue depuis la chaîne YouTube officielle du savant ; les droits appartiennent à leurs auteurs.",rights:"<b>Droits :</b> cette bibliothèque n'héberge rien. Chaque lecteur diffuse directement depuis la chaîne officielle. Site gratuit, sans publicité, connexion internet requise.",results:"Résultats pour",nores_t:"Aucun résultat",nores_p:"Essayez un autre mot : « Sira », « Repentir », ou le nom d'un savant.",favs_empty_t:"Vos favoris sont vides",favs_empty_p:"Touchez ★ à côté d'une série et elle restera ici.",inst_t:"Installer la bibliothèque",inst_p:"Comme une application : un geste pour ouvrir.",inst_1:"Android : menu du navigateur ⋮ → « Ajouter à l'écran d'accueil ».",inst_2:"iPhone : Partager → « Sur l'écran d'accueil ».",inst_3:"Chrome bureau : icône ⊕ dans la barre d'adresse.",inst_btn:"Installer",visitors:"visiteurs",installs:"installations",foot1:"Encyclopédie des savants — une charité continue • Tout est diffusé depuis les chaînes officielles",foot2:"© Sami Saleh 2026 — Tous droits réservés",lang:"Langue",notfound_t:"Page introuvable",notfound_b:"Retour à l'accueil",content_note:"Les cours des savants sont en arabe.",lang_note:"Interface traduite ; le contenu est en arabe."},
+    es:{tagline:"Jutbas, lecciones y series de los canales oficiales",search:"Buscar un sabio, una serie o un tema…",hero_h:"Jutbas, lecciones y series",hero_p:"Una biblioteca de los principales predicadores, reproducida directamente desde sus canales oficiales de YouTube. Elige un sabio o un tema y escucha.",sheikhs:"sabios",series:"series",topics:"temas",daily:"Empieza con la serie de hoy",by_topic:"Explorar por tema",sheikhs_h:"Los sabios",recent:"Escuchado hace poco",favs:"Mis favoritos",fav_added:"Añadido a favoritos ★",fav_removed:"Eliminado de favoritos",home:"→ Inicio",all_sheikhs:"→ Todos los sabios",channel:"Canal oficial",share:"Compartir",play:"Reproducir",yt:"Abrir en YouTube",cover:"Toca para reproducir — la lista completa del canal oficial",more:"Más series de este sabio",note_sheikh:"Sabio",note_group:"Sección",note_rights:"El material se reproduce desde el canal oficial del sabio; los derechos son de sus dueños.",rights:"<b>Derechos:</b> esta biblioteca no aloja nada. Cada reproductor emite directamente desde el canal oficial. Gratis, sin anuncios, requiere internet.",results:"Resultados de",nores_t:"Sin resultados",nores_p:"Prueba otra palabra: «Sira», «Arrepentimiento» o el nombre de un sabio.",favs_empty_t:"Tus favoritos están vacíos",favs_empty_p:"Toca la ★ junto a cualquier serie y se quedará aquí.",inst_t:"Instala la biblioteca",inst_p:"Como una app: se abre con un toque.",inst_1:"Android: menú del navegador ⋮ → «Añadir a pantalla de inicio».",inst_2:"iPhone: Compartir → «Añadir a pantalla de inicio».",inst_3:"Chrome de escritorio: icono ⊕ en la barra de direcciones.",inst_btn:"Instalar",visitors:"visitantes",installs:"instalaciones",foot1:"Enciclopedia de los sabios — caridad continua • Todo se reproduce desde los canales oficiales",foot2:"© Sami Saleh 2026 — Todos los derechos reservados",lang:"Idioma",notfound_t:"Página no encontrada",notfound_b:"Volver al inicio",content_note:"El material de los sabios es en árabe.",lang_note:"Interfaz traducida; el contenido es en árabe."},
+    tr:{tagline:"Resmî kanallardan hutbeler, dersler ve seriler",search:"Hoca, seri veya konu ara…",hero_h:"Hutbeler, dersler ve ilim serileri",hero_p:"Önde gelen davetçilerin kütüphanesi; doğrudan resmî YouTube kanallarından oynatılır. Bir hoca veya konu seçin ve dinlemeye başlayın.",sheikhs:"hoca",series:"seri",topics:"konu",daily:"Bugünün serisiyle başla",by_topic:"Konuya göre göz at",sheikhs_h:"Hocalar",recent:"Son dinlenenler",favs:"Favorilerim",fav_added:"Favorilere eklendi ★",fav_removed:"Favorilerden çıkarıldı",home:"→ Ana sayfa",all_sheikhs:"→ Tüm hocalar",channel:"Resmî kanal",share:"Paylaş",play:"Oynat",yt:"YouTube'da aç",cover:"Oynatmak için dokunun — resmî kanaldan tam liste",more:"Bu hocanın diğer serileri",note_sheikh:"Hoca",note_group:"Bölüm",note_rights:"İçerik hocanın resmî YouTube kanalından oynatılır; haklar sahiplerine aittir.",rights:"<b>Telif:</b> bu kütüphane hiçbir içerik barındırmaz. Her oynatıcı doğrudan resmî kanaldan yayın yapar. Ücretsizdir, reklam yoktur, internet gerekir.",results:"Arama sonuçları",nores_t:"Sonuç yok",nores_p:"Başka bir kelime deneyin: «Siyer», «Tevbe» veya bir hoca adı.",favs_empty_t:"Favorileriniz boş",favs_empty_p:"Herhangi bir serinin yanındaki ★ simgesine dokunun.",inst_t:"Kütüphaneyi yükle",inst_p:"Bir uygulama gibi: tek dokunuşla açılır.",inst_1:"Android: tarayıcı menüsü ⋮ → «Ana ekrana ekle».",inst_2:"iPhone: Paylaş → «Ana Ekrana Ekle».",inst_3:"Masaüstü Chrome: adres çubuğundaki ⊕ simgesi.",inst_btn:"Uygulamayı yükle",visitors:"ziyaretçi",installs:"yükleme",foot1:"Âlimler Ansiklopedisi — sadaka-i cariye • Tüm içerik resmî kanallardan oynatılır",foot2:"© Sami Saleh 2026 — Tüm hakları saklıdır",lang:"Dil",notfound_t:"Sayfa bulunamadı",notfound_b:"Ana sayfaya dön",content_note:"Hocaların içeriği Arapçadır.",lang_note:"Arayüz çevrildi; içerik Arapçadır."},
+    id:{tagline:"Khotbah, kajian dan serial dari kanal resmi",search:"Cari ulama, serial atau tema…",hero_h:"Khotbah, kajian dan serial ilmu",hero_p:"Perpustakaan para dai terkemuka, diputar langsung dari kanal YouTube resmi mereka. Pilih ulama atau tema lalu mulai mendengarkan.",sheikhs:"ulama",series:"serial",topics:"tema",daily:"Mulai dengan serial hari ini",by_topic:"Jelajahi menurut tema",sheikhs_h:"Para ulama",recent:"Terakhir didengar",favs:"Favorit saya",fav_added:"Ditambahkan ke favorit ★",fav_removed:"Dihapus dari favorit",home:"→ Beranda",all_sheikhs:"→ Semua ulama",channel:"Kanal resmi",share:"Bagikan",play:"Putar",yt:"Buka di YouTube",cover:"Ketuk untuk memutar — daftar lengkap dari kanal resmi",more:"Serial lain dari ulama ini",note_sheikh:"Ulama",note_group:"Bagian",note_rights:"Materi diputar dari kanal YouTube resmi ulama; hak milik pemiliknya.",rights:"<b>Hak konten:</b> perpustakaan ini tidak menyimpan apa pun. Semua pemutar menyiarkan langsung dari kanal resmi. Gratis, tanpa iklan, perlu internet.",results:"Hasil pencarian",nores_t:"Tidak ada hasil",nores_p:"Coba kata lain: «Sirah», «Taubat», atau nama ulama.",favs_empty_t:"Favorit Anda kosong",favs_empty_p:"Ketuk ★ di samping serial mana pun dan akan tersimpan di sini.",inst_t:"Pasang perpustakaan ini",inst_p:"Seperti aplikasi: sekali ketuk langsung terbuka.",inst_1:"Android: menu peramban ⋮ → «Tambahkan ke layar utama».",inst_2:"iPhone: Bagikan → «Tambahkan ke Layar Utama».",inst_3:"Chrome desktop: ikon ⊕ di bilah alamat.",inst_btn:"Pasang aplikasi",visitors:"pengunjung",installs:"pemasangan",foot1:"Ensiklopedia Ulama — sedekah jariyah • Semua materi diputar dari kanal resmi",foot2:"© Sami Saleh 2026 — Hak cipta dilindungi",lang:"Bahasa",notfound_t:"Halaman tidak ditemukan",notfound_b:"Kembali ke beranda",content_note:"Materi para ulama berbahasa Arab.",lang_note:"Antarmuka diterjemahkan; isinya berbahasa Arab."},
+    ur:{tagline:"سرکاری چینلوں سے خطبات، دروس اور سلسلے",search:"عالم، سلسلہ یا موضوع تلاش کریں…",hero_h:"خطبات، دروس اور علمی سلسلے",hero_p:"معروف داعیوں کی لائبریری، براہِ راست اُن کے سرکاری یوٹیوب چینل سے چلتی ہے۔ عالم یا موضوع منتخب کریں اور سننا شروع کریں۔",sheikhs:"عالم",series:"سلسلے",topics:"موضوعات",daily:"آج کا سلسلہ شروع کریں",by_topic:"موضوع کے مطابق دیکھیں",sheikhs_h:"علماء",recent:"حال ہی میں سنا",favs:"میرے پسندیدہ",fav_added:"پسندیدہ میں شامل ★",fav_removed:"پسندیدہ سے ہٹا دیا",home:"→ ہوم",all_sheikhs:"→ تمام علماء",channel:"سرکاری چینل",share:"شیئر",play:"چلائیں",yt:"یوٹیوب پر کھولیں",cover:"چلانے کے لیے دبائیں — سرکاری چینل سے مکمل فہرست",more:"اسی عالم کے دیگر سلسلے",note_sheikh:"عالم",note_group:"حصہ",note_rights:"مواد عالم کے سرکاری یوٹیوب چینل سے چلتا ہے؛ حقوق اہلِ حق کے ہیں۔",rights:"<b>حقوق:</b> یہ لائبریری کوئی مواد محفوظ نہیں کرتی۔ ہر پلیئر براہِ راست سرکاری چینل سے نشر کرتا ہے۔ مفت، اشتہارات کے بغیر، انٹرنیٹ ضروری ہے۔",results:"نتائج برائے",nores_t:"کوئی نتیجہ نہیں",nores_p:"دوسرا لفظ آزمائیں: «سیرت»، «توبہ» یا کسی عالم کا نام۔",favs_empty_t:"آپ کی پسندیدہ فہرست خالی ہے",favs_empty_p:"کسی سلسلے کے ساتھ ★ دبائیں، یہ یہیں محفوظ رہے گا۔",inst_t:"لائبریری انسٹال کریں",inst_p:"ایک ایپ کی طرح: ایک ٹیپ اور کھل جائے۔",inst_1:"اینڈرائیڈ: براؤزر مینو ⋮ → «ہوم اسکرین میں شامل کریں»۔",inst_2:"آئی فون: شیئر → «ہوم اسکرین میں شامل کریں»۔",inst_3:"ڈیسک ٹاپ کروم: ایڈریس بار میں ⊕ آئیکن۔",inst_btn:"ایپ انسٹال کریں",visitors:"زائرین",installs:"انسٹال",foot1:"موسوعۃ الشیوخ — صدقۂ جاریہ • تمام مواد اصل سرکاری چینلوں سے پیش کیا جاتا ہے",foot2:"© سامی صالح 2026 — جملہ حقوق محفوظ ہیں",lang:"زبان",notfound_t:"صفحہ موجود نہیں",notfound_b:"ہوم پر واپس",content_note:"علماء کا مواد عربی میں ہے۔",lang_note:"انٹرفیس ترجمہ شدہ؛ مواد عربی میں ہے۔"}
+  };
+  var L = "ar";
+  function t(k){ var d=T[L]||T.ar; return (d[k]!==undefined)?d[k]:T.ar[k]; }
+
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]; }); }
   function toast(msg){ toastEl.textContent=msg; toastEl.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){toastEl.classList.remove("show");},2200); }
   function store(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -208,12 +232,13 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
   function toggleFav(item){
     var list=favs(), i=-1;
     list.forEach(function(f,ix){ if(f.pid===item.pid) i=ix; });
-    if(i>=0){ list.splice(i,1); toast("اتشالت من مفضلتك"); }
-    else { list.unshift({pid:item.pid, title:item.title, sname:item.sname, sid:item.sid, g:item.g}); toast("اتضافت لمفضلتك ★"); }
+    if(i>=0){ list.splice(i,1); toast(t("fav_removed")); }
+    else { list.unshift({pid:item.pid, title:item.title, sname:item.sname, sid:item.sid, g:item.g}); toast(t("fav_added")); }
     store(FAV_KEY,list); paintFavCount(); return i<0;
   }
   function paintFavCount(){
     var n=favs().length, b=document.getElementById("favCount");
+    if(!b) return;
     b.textContent=n; b.classList.toggle("on", n>0);
   }
   function addRecent(item){
@@ -223,15 +248,19 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
   }
   function playIcon(){ return '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'; }
   function ytIcon(){ return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.9-.5-5.7a3 3 0 0 0-2.1-2.1C18.6 3.7 12 3.7 12 3.7s-6.6 0-8.4.5A3 3 0 0 0 1.5 6.3C1 8.1 1 12 1 12s0 3.9.5 5.7a3 3 0 0 0 2.1 2.1c1.8.5 8.4.5 8.4.5s6.6 0 8.4-.5a3 3 0 0 0 2.1-2.1C23 15.9 23 12 23 12zM9.8 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>'; }
-  function waIcon(){ return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.8c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.5c.1-.1.1-.3.2-.4s0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.4 11.4 0 0 0 4.4 3.9 5 5 0 0 0 3 .6 2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>'; }
   function shareIcon(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>'; }
-
-  function avatar(sh, size){
+  function avatar(sh){
     var letter = sh.name.replace(/^(الشيخ|د\.|الدكتور|فضيلة)\s*/,"").charAt(0);
     return '<div class="avatar" style="background:'+sh.grad+'">'+esc(letter)+'</div>';
   }
   function starBtn(pid){
-    return '<button class="star'+(isFav(pid)?" on":"")+'" data-fav="'+esc(pid)+'" aria-label="أضف للمفضلة">★</button>';
+    return '<button class="star'+(isFav(pid)?" on":"")+'" data-fav="'+esc(pid)+'" aria-label="fav">★</button>';
+  }
+  function rowHtml(item){
+    var meta = [item.sname, item.g].filter(Boolean).join(" • ");
+    return '<div class="row"><a class="play" href="#/series/'+item.sid+'/'+item.pid+'" aria-label="'+esc(t("play"))+'">'+playIcon()+'</a>'
+      + '<a class="t" href="#/series/'+item.sid+'/'+item.pid+'"><b>'+esc(item.title)+'</b><small>'+esc(meta)+'</small></a>'
+      + starBtn(item.pid)+'</div>';
   }
 
   /* ---------------- views ---------------- */
@@ -240,52 +269,40 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     var h = '';
     h += '<section class="hero">';
     h += '<div class="verse">﴿يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ﴾</div>';
-    h += '<h2>خطب ودروس وسلاسل علمية</h2>';
-    h += '<p>مكتبة مرتبة لأبرز الدعاة، تُعرض مباشرة من قنواتهم الرسمية على يوتيوب. اختر شيخًا أو موضوعًا وابدأ الاستماع.</p>';
-    h += '<div class="stats"><div class="stat"><b>'+S.length+'</b>شيخ</div><div class="stat"><b>'+SERIES.length+'</b>سلسلة</div><div class="stat"><b>'+TOPICS.length+'</b>موضوع</div></div>';
+    h += '<h2>'+esc(t("hero_h"))+'</h2><p>'+esc(t("hero_p"))+'</p>';
+    h += '<div class="stats"><div class="stat"><b>'+S.length+'</b>'+esc(t("sheikhs"))+'</div><div class="stat"><b>'+SERIES.length+'</b>'+esc(t("series"))+'</div><div class="stat"><b>'+TOPICS.length+'</b>'+esc(t("topics"))+'</div></div>';
     h += '</section>';
-
-    h += '<h3 class="sec">ابدأ بسلسلة النهارده</h3>';
+    h += '<h3 class="sec">'+esc(t("daily"))+'</h3>';
     h += '<a class="row" href="#/series/'+daily.sid+'/'+daily.pid+'"><div class="play">'+playIcon()+'</div><div class="t"><b>'+esc(daily.title)+'</b><small>'+esc(daily.sname)+' • '+esc(daily.g)+'</small></div></a>';
-
-    h += '<h3 class="sec">تصفح بالموضوع</h3><div class="topics">';
-    TOPICS.forEach(function(t){
-      var n = SERIES.filter(function(x){return x.g===t;}).length;
-      h += '<a class="chip" href="#/topic/'+encodeURIComponent(t)+'">'+esc(t)+'<span class="n">'+n+'</span></a>';
+    h += '<h3 class="sec">'+esc(t("by_topic"))+'</h3><div class="topics">';
+    TOPICS.forEach(function(tp){
+      var n = SERIES.filter(function(x){return x.g===tp;}).length;
+      h += '<a class="chip" href="#/topic/'+encodeURIComponent(tp)+'">'+esc(tp)+'<span class="n">'+n+'</span></a>';
     });
     h += '</div>';
-
-    h += '<h3 class="sec">الشيوخ</h3><div class="grid">';
+    h += '<h3 class="sec">'+esc(t("sheikhs_h"))+'</h3><div class="grid">';
     S.forEach(function(sh){
       var n = SERIES.filter(function(x){return x.sid===sh.id;}).length;
-      h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+esc(sh.name)+'</h4><div class="tag">'+esc(sh.tag)+'</div><div class="cnt">'+n+' سلسلة</div><div class="bio">'+esc(sh.bio)+'</div></div></a>';
+      h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+esc(sh.name)+'</h4><div class="tag">'+esc(sh.tag)+'</div><div class="cnt">'+n+' '+esc(t("series"))+'</div><div class="bio">'+esc(sh.bio)+'</div></div></a>';
     });
     h += '</div>';
-
     var rec = load(REC_KEY,[]);
     if(rec.length){
-      h += '<h3 class="sec">آخر ما استمعت</h3><div class="rows">';
+      h += '<h3 class="sec">'+esc(t("recent"))+'</h3><div class="rows">';
       rec.slice(0,4).forEach(function(r){ h += rowHtml(r); });
       h += '</div>';
     }
     h += installCard();
-    h += '<div class="note"><b>حقوق المحتوى:</b> الموسوعة لا تستضيف ولا تعيد رفع أي مادة مرئية أو مسموعة. كل المشغلات تعرض المحتوى مباشرة من القنوات الرسمية لأصحابه على يوتيوب، والحقوق تعود لهم. الموسوعة مجانية وبلا إعلانات، وتحتاج اتصالًا بالإنترنت للتشغيل.</div>';
+    h += '<div class="note">'+t("rights")+'</div>';
     return h;
-  }
-
-  function rowHtml(item){
-    var meta = [item.sname, item.g].filter(Boolean).join(" • ");
-    return '<div class="row"><a class="play" href="#/series/'+item.sid+'/'+item.pid+'" aria-label="تشغيل">'+playIcon()+'</a>'
-      + '<a class="t" href="#/series/'+item.sid+'/'+item.pid+'"><b>'+esc(item.title)+'</b><small>'+esc(meta)+'</small></a>'
-      + starBtn(item.pid)+'</div>';
   }
 
   function vTopic(topic){
     var list = SERIES.filter(function(x){return x.g===topic;});
-    var h = '<a class="crumb" href="#/">→ الرئيسية</a>';
+    var h = '<a class="crumb" href="#/">'+esc(t("home"))+'</a>';
     h += '<h3 class="sec">'+esc(topic)+' <span style="font-size:.8rem;color:var(--mut);font-weight:700">('+list.length+')</span></h3>';
     h += '<div class="topics" style="margin-bottom:16px">';
-    TOPICS.forEach(function(t){ h += '<a class="chip'+(t===topic?" on":"")+'" href="#/topic/'+encodeURIComponent(t)+'">'+esc(t)+'</a>'; });
+    TOPICS.forEach(function(tp){ h += '<a class="chip'+(tp===topic?" on":"")+'" href="#/topic/'+encodeURIComponent(tp)+'">'+esc(tp)+'</a>'; });
     h += '</div><div class="rows">';
     list.forEach(function(x){ h += rowHtml(x); });
     h += '</div>';
@@ -296,11 +313,11 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     var sh = byId[id];
     if(!sh) return vNotFound();
     var n = SERIES.filter(function(x){return x.sid===sh.id;}).length;
-    var h = '<a class="crumb" href="#/">→ كل الشيوخ</a>';
-    h += '<section class="sheikhhead"><div class="top">'+avatar(sh)+'<div><h2>'+esc(sh.name)+'</h2><div class="tag">'+esc(sh.tag)+' • '+n+' سلسلة</div></div></div>';
+    var h = '<a class="crumb" href="#/">'+esc(t("all_sheikhs"))+'</a>';
+    h += '<section class="sheikhhead"><div class="top">'+avatar(sh)+'<div><h2>'+esc(sh.name)+'</h2><div class="tag">'+esc(sh.tag)+' • '+n+' '+esc(t("series"))+'</div></div></div>';
     h += '<div class="bio">'+esc(sh.bio)+'</div>';
-    h += '<div class="links"><a class="btn primary" href="'+esc(sh.ch)+'" target="_blank" rel="noopener">'+ytIcon()+' القناة الرسمية</a>';
-    h += '<button class="btn" data-share="'+esc(sh.name)+'" data-shareurl="'+esc(location.origin+location.pathname)+'#/sheikh/'+sh.id+'">'+shareIcon()+' مشاركة</button></div>';
+    h += '<div class="links"><a class="btn primary" href="'+esc(sh.ch)+'" target="_blank" rel="noopener">'+ytIcon()+' '+esc(t("channel"))+'</a>';
+    h += '<button class="btn" data-share="'+esc(sh.name)+'" data-shareurl="'+esc(location.origin+location.pathname)+'#/sheikh/'+sh.id+'">'+shareIcon()+' '+esc(t("share"))+'</button></div>';
     h += '</section>';
     Object.keys(sh.groups).forEach(function(g){
       h += '<div class="group"><h4>'+esc(g)+' <span class="n">('+sh.groups[g].length+')</span></h4><div class="rows">';
@@ -313,26 +330,24 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
   }
 
   function vSeries(sid, pid){
-    var sh = byId[sid];
     var item = null;
-    if(sh){ SERIES.forEach(function(x){ if(x.pid===pid && x.sid===sid) item=x; }); }
+    SERIES.forEach(function(x){ if(x.pid===pid && x.sid===sid) item=x; });
     if(!item) return vNotFound();
     addRecent(item);
     var url = "https://www.youtube.com/playlist?list="+item.pid;
-    var h = '<a class="crumb" href="#/sheikh/'+sid+'">→ '+esc(item.sname)+'</a>';
+    var h = '<a class="crumb" href="#/sheikh/'+sid+'">'+esc("→ "+item.sname)+'</a>';
     h += '<h3 class="sec">'+esc(item.title)+'</h3>';
     h += '<div class="playerbox"><div class="frame" id="frame" data-pid="'+esc(item.pid)+'">'
-      + '<div class="cover" id="cover"><div class="big">'+playIcon()+'</div><p>اضغط للتشغيل — القائمة كاملة من القناة الرسمية</p></div></div></div>';
+      + '<div class="cover" id="cover"><div class="big">'+playIcon()+'</div><p>'+esc(t("cover"))+'</p></div></div></div>';
     h += '<div class="links" style="margin-top:14px">';
-    h += '<button class="btn primary" id="playNow">'+playIcon()+' تشغيل</button>';
-    h += '<a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ytIcon()+' افتح على يوتيوب</a>';
-    h += '<button class="btn" data-share="'+esc(item.title)+' — '+esc(item.sname)+'" data-shareurl="'+esc(location.origin+location.pathname)+'#/series/'+sid+'/'+pid+'">'+shareIcon()+' مشاركة</button>';
+    h += '<button class="btn primary" id="playNow">'+playIcon()+' '+esc(t("play"))+'</button>';
+    h += '<a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ytIcon()+' '+esc(t("yt"))+'</a>';
+    h += '<button class="btn" data-share="'+esc(item.title)+' — '+esc(item.sname)+'" data-shareurl="'+esc(location.origin+location.pathname)+'#/series/'+sid+'/'+pid+'">'+shareIcon()+' '+esc(t("share"))+'</button>';
     h += '</div>';
-    h += '<div class="note">الشيخ: <b>'+esc(item.sname)+'</b> • القسم: '+esc(item.g)+'<br>المادة تُشغَّل من قناة الشيخ الرسمية على يوتيوب، والحقوق لأصحابها.</div>';
-
+    h += '<div class="note">'+esc(t("note_sheikh"))+': <b>'+esc(item.sname)+'</b> • '+esc(t("note_group"))+': '+esc(item.g)+'<br>'+esc(t("note_rights"))+'</div>';
     var others = SERIES.filter(function(x){ return x.sid===sid && x.pid!==pid; }).slice(0,6);
     if(others.length){
-      h += '<h3 class="sec">سلاسل أخرى لنفس الشيخ</h3><div class="rows">';
+      h += '<h3 class="sec">'+esc(t("more"))+'</h3><div class="rows">';
       others.forEach(function(x){ h += rowHtml(x); });
       h += '</div>';
     }
@@ -341,13 +356,13 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
 
   function vFavs(){
     var list = favs();
-    var h = '<a class="crumb" href="#/">→ الرئيسية</a><h3 class="sec">مفضلتي <span style="font-size:.8rem;color:var(--mut);font-weight:700">('+list.length+')</span></h3>';
+    var h = '<a class="crumb" href="#/">'+esc(t("home"))+'</a><h3 class="sec">'+esc(t("favs"))+' <span style="font-size:.8rem;color:var(--mut);font-weight:700">('+list.length+')</span></h3>';
     if(!list.length){
-      return h + '<div class="empty"><b>مفضلتك فاضية</b>دوس على النجمة ★ جنب أي سلسلة وهتلاقيها هنا على طول، حتى لو قفلت الموقع.</div>';
+      return h + '<div class="empty"><b>'+esc(t("favs_empty_t"))+'</b>'+esc(t("favs_empty_p"))+'</div>';
     }
     h += '<div class="rows">';
     list.forEach(function(f){
-      h += '<div class="row"><a class="play" href="#/series/'+f.sid+'/'+f.pid+'">'+playIcon()+'</a><a class="t" href="#/series/'+f.sid+'/'+f.pid+'"><b>'+esc(f.title)+'</b><small>'+esc(f.sname)+(f.g?' • '+esc(f.g):'')+'</small></a>'+starBtn(f.pid)+'</div>';
+      h += '<div class="row"><a class="play" href="#/series/'+f.sid+'/'+f.pid+'">'+playIcon()+'</a><a class="t" href="#/series/'+f.sid+'/'+f.pid+'"><b>'+esc(f.title)+'</b><small>'+esc([f.sname,f.g].filter(Boolean).join(" • "))+'</small></a>'+starBtn(f.pid)+'</div>';
     });
     h += '</div>';
     return h;
@@ -355,22 +370,22 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
 
   function vSearch(q){
     var term = q.trim().toLowerCase();
-    var h = '<h3 class="sec">نتائج البحث عن «'+esc(q.trim())+'»</h3>';
+    var h = '<h3 class="sec">'+esc(t("results"))+' «'+esc(q.trim())+'»</h3>';
     var shs = S.filter(function(sh){ return (sh.name+" "+sh.tag+" "+sh.bio).toLowerCase().indexOf(term)>=0; });
     var srs = SERIES.filter(function(x){ return (x.title+" "+x.g+" "+x.sname).toLowerCase().indexOf(term)>=0; });
     if(!shs.length && !srs.length){
-      return h + '<div class="empty"><b>مفيش نتائج</b>جرّب كلمة تانية زي «السيرة» أو «التوبة» أو اسم شيخ.</div>';
+      return h + '<div class="empty"><b>'+esc(t("nores_t"))+'</b>'+esc(t("nores_p"))+'</div>';
     }
     if(shs.length){
-      h += '<h3 class="sec">الشيوخ</h3><div class="grid">';
+      h += '<h3 class="sec">'+esc(t("sheikhs_h"))+'</h3><div class="grid">';
       shs.forEach(function(sh){
         var n = SERIES.filter(function(x){return x.sid===sh.id;}).length;
-        h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+esc(sh.name)+'</h4><div class="tag">'+esc(sh.tag)+'</div><div class="cnt">'+n+' سلسلة</div></div></a>';
+        h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+esc(sh.name)+'</h4><div class="tag">'+esc(sh.tag)+'</div><div class="cnt">'+n+' '+esc(t("series"))+'</div></div></a>';
       });
       h += '</div>';
     }
     if(srs.length){
-      h += '<h3 class="sec">السلاسل</h3><div class="rows">';
+      h += '<h3 class="sec">'+esc(t("series"))+'</h3><div class="rows">';
       srs.slice(0,80).forEach(function(x){ h += rowHtml(x); });
       h += '</div>';
     }
@@ -378,16 +393,14 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
   }
 
   function vNotFound(){
-    return '<div class="empty"><b>الصفحة مش موجودة</b><a class="btn" href="#/" style="margin-top:12px">ارجع للرئيسية</a></div>';
+    return '<div class="empty"><b>'+esc(t("notfound_t"))+'</b><a class="btn" href="#/" style="margin-top:12px">'+esc(t("notfound_b"))+'</a></div>';
   }
 
   function installCard(){
-    return '<div class="install" id="installCard"><h4>ثبّت الموسوعة على شاشتك</h4>'
-      + '<p>زي أي تطبيق، تفتح بضغطة من غير ما تدور على الرابط.</p>'
-      + '<ol><li>أندرويد: من قائمة المتصفح ⋮ اختار «إضافة إلى الشاشة الرئيسية».</li>'
-      + '<li>آيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</li>'
-      + '<li>كمبيوتر (كروم): أيقونة التثبيت ⊕ في شريط العنوان.</li></ol>'
-      + '<div class="links"><button class="btn primary hide" id="installBtn">ثبّت التطبيق</button></div></div>';
+    return '<div class="install" id="installCard"><h4>'+esc(t("inst_t"))+'</h4>'
+      + '<p>'+esc(t("inst_p"))+'</p>'
+      + '<ol><li>'+esc(t("inst_1"))+'</li><li>'+esc(t("inst_2"))+'</li><li>'+esc(t("inst_3"))+'</li></ol>'
+      + '<div class="links"><button class="btn primary hide" id="installBtn">'+esc(t("inst_btn"))+'</button></div></div>';
   }
 
   /* ---------------- router ---------------- */
@@ -407,7 +420,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     else if(p[0]==="favs"){ html = vFavs(); }
     else { html = vNotFound(); }
     app.innerHTML = html;
-    window.scrollTo({top:0,behavior:"instant" in window ? "instant" : "auto"});
+    window.scrollTo(0,0);
     wire();
   }
   function wire(){
@@ -426,9 +439,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     });
     app.querySelectorAll("[data-share]").forEach(function(b){
       b.addEventListener("click", function(){
-        var title = b.getAttribute("data-share");
-        var url = b.getAttribute("data-shareurl") || location.href;
-        shareIt(title, url);
+        shareIt(b.getAttribute("data-share"), b.getAttribute("data-shareurl") || location.href);
       });
     });
     var cover = document.getElementById("cover");
@@ -440,7 +451,10 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
       ib.classList.remove("hide");
       ib.addEventListener("click", function(){
         deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(){ deferredPrompt=null; ib.classList.add("hide"); });
+        deferredPrompt.userChoice.then(function(r){
+          if(r && r.outcome==="accepted") countHit("installs");
+          deferredPrompt=null; ib.classList.add("hide");
+        });
       });
     }
   }
@@ -450,7 +464,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     var pid = f.getAttribute("data-pid");
     var ifr = document.createElement("iframe");
     ifr.src = "https://www.youtube-nocookie.com/embed/videoseries?list="+encodeURIComponent(pid)+"&rel=0&autoplay=1";
-    ifr.title = "مشغل السلسلة";
+    ifr.title = "player";
     ifr.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
     ifr.allowFullscreen = true;
     ifr.referrerPolicy = "strict-origin-when-cross-origin";
@@ -458,35 +472,78 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     f.appendChild(ifr);
   }
   function shareIt(title, url){
-    var text = title + "\n" + url;
     if(navigator.share){ navigator.share({title:title, text:title, url:url}).catch(function(){}); return; }
-    window.open("https://wa.me/?text="+encodeURIComponent(text), "_blank");
+    window.open("https://wa.me/?text="+encodeURIComponent(title+"\n"+url), "_blank");
   }
   function dailyPick(){
     var d = new Date();
-    var idx = Math.floor((d.getFullYear()*372 + d.getMonth()*31 + d.getDate())) % SERIES.length;
-    return SERIES[idx];
+    return SERIES[Math.floor((d.getFullYear()*372 + d.getMonth()*31 + d.getDate())) % SERIES.length];
   }
 
-  /* ---------------- theme, install, boot ---------------- */
-  function setTheme(t){
-    document.documentElement.setAttribute("data-theme", t);
-    document.getElementById("themeBtn").textContent = t==="dark" ? "☀️" : "🌙";
-    store(TH_KEY, t);
+  /* ---------------- counters (free, no personal data) ---------------- */
+  var CAPI = "https://abacus.jasoncameron.dev";
+  function paintCount(id, n){ var el=document.getElementById(id); if(el && typeof n==="number"){ el.textContent=n.toLocaleString("en-US"); } }
+  function countHit(key){
+    fetch(CAPI+"/hit/shuyukh-site/"+key).then(function(r){ return r.json(); }).then(function(d){ paintCount("c-"+key, d.value); }).catch(function(){});
+  }
+  function countGet(key){
+    fetch(CAPI+"/get/shuyukh-site/"+key).then(function(r){ return r.json(); }).then(function(d){ paintCount("c-"+key, d.value); }).catch(function(){});
+  }
+  function counters(){
+    countGet("installs");
+    var today = new Date().toISOString().slice(0,10);
+    var seen = null;
+    try{ seen = localStorage.getItem(V_KEY); }catch(e){}
+    if(seen === today){ countGet("visits"); } else { countHit("visits"); try{ localStorage.setItem(V_KEY, today); }catch(e){} }
+  }
+
+  /* ---------------- language, theme, boot ---------------- */
+  function applyLang(l){
+    L = (T[l] ? l : "ar");
+    store(LG_KEY, L);
+    document.documentElement.lang = L;
+    document.documentElement.dir = (L==="ar"||L==="ur") ? "rtl" : "ltr";
+    var tag=document.getElementById("tagline"); if(tag) tag.textContent = t("tagline");
+    if(qEl) qEl.placeholder = t("search");
+    var f1=document.getElementById("foot1"); if(f1) f1.textContent = t("foot1");
+    var f2=document.getElementById("foot2"); if(f2) f2.textContent = t("foot2");
+    var lv=document.getElementById("visitsLabel"); if(lv) lv.textContent = t("visitors");
+    var il=document.getElementById("installsLabel"); if(il) il.textContent = t("installs");
+    document.querySelectorAll("#langMenu [data-lang]").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-lang")===L);
+    });
+    document.getElementById("langBtn").setAttribute("aria-label", t("lang"));
+    render();
+  }
+  function setTheme(th){
+    document.documentElement.setAttribute("data-theme", th);
+    document.getElementById("themeBtn").textContent = th==="dark" ? "☀️" : "🌙";
+    store(TH_KEY, th);
   }
   setTheme(load(TH_KEY,"light"));
   document.getElementById("themeBtn").addEventListener("click", function(){
     setTheme(document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark");
   });
   document.getElementById("favBtn").addEventListener("click", function(){ location.hash="#/favs"; });
+  document.getElementById("langBtn").addEventListener("click", function(){
+    document.getElementById("langMenu").classList.toggle("hide");
+  });
+  document.querySelectorAll("#langMenu [data-lang]").forEach(function(b){
+    b.addEventListener("click", function(){
+      applyLang(b.getAttribute("data-lang"));
+      document.getElementById("langMenu").classList.add("hide");
+    });
+  });
   qEl.addEventListener("input", function(){ if(parse()[0]!=="sheikh" && parse()[0]!=="series") render(); });
   qEl.addEventListener("keydown", function(e){ if(e.key==="Enter"){ qEl.blur(); if(parse().length) location.hash="#/"; else render(); } });
   window.addEventListener("hashchange", function(){ if(qEl.value.trim().length<2) render(); else { qEl.value=""; render(); } });
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt=e; var ib=document.getElementById("installBtn"); if(ib) ib.classList.remove("hide"); });
   if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
   paintFavCount();
-  render();
+  counters();
+  applyLang(load(LG_KEY,"ar"));
 })();
+
 </script>
 </body>
 </html>
