@@ -484,10 +484,10 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
   var CAPI = "https://abacus.jasoncameron.dev";
   function paintCount(id, n){ var el=document.getElementById(id); if(el && typeof n==="number"){ el.textContent=n.toLocaleString("en-US"); } }
   function countHit(key){
-    fetch(CAPI+"/hit/shuyukh-site/"+key).then(function(r){ return r.json(); }).then(function(d){ paintCount("c-"+key, d.value); }).catch(function(){});
+    fetch(CAPI+"/hit/shuyukh-site/"+key).then(function(r){ return r.json(); }).then(function(d){ paintCount("c-"+key, d.value||0); }).catch(function(){ paintCount("c-"+key, 0); });
   }
   function countGet(key){
-    fetch(CAPI+"/get/shuyukh-site/"+key).then(function(r){ return r.json(); }).then(function(d){ paintCount("c-"+key, d.value); }).catch(function(){});
+    fetch(CAPI+"/get/shuyukh-site/"+key).then(function(r){ return r.json(); }).then(function(d){ paintCount("c-"+key, d.value||0); }).catch(function(){ paintCount("c-"+key, 0); });
   }
   function counters(){
     countGet("installs");
