@@ -446,7 +446,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     h += '<a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ytIcon()+' '+esc(t("yt"))+'</a>';
     h += shareBtns(item.title+' — '+item.sname, location.origin+location.pathname+'#/series/'+sid+'/'+pid);
     h += '</div>';
-    h += '<div class="note">'+esc(t("note_sheikh"))+': <b>'+esc(item.sname)+'</b> • '+esc(t("note_group"))+': '+esc(topicName(item.g))+<br>'+esc(t("note_rights"))+'</div>';
+    h += '<div class="note">'+esc(t("note_sheikh"))+': <b>'+esc(item.sname)+'</b> • '+esc(t("note_group"))+': '+esc(topicName(item.g))+'<br>'+esc(t("note_rights"))+'</div>';
     var others = SERIES.filter(function(x){ return x.sid===sid && x.pid!==pid; }).slice(0,6);
     if(others.length){
       h += '<h3 class="sec">'+esc(t("more"))+'</h3><div class="rows">';
@@ -1061,7 +1061,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     h += '<a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ytIcon()+' '+esc(t("yt"))+'</a>';
     h += shareBtns(item.title+' — '+item.sname, location.origin+location.pathname+'#/series/'+sid+'/'+pid);
     h += '</div>';
-    h += '<div class="note">'+esc(t("note_sheikh"))+': <b>'+esc(item.sname)+'</b> • '+esc(t("note_group"))+': '+esc(topicName(item.g))+<br>'+esc(t("note_rights"))+'</div>';
+    h += '<div class="note">'+esc(t("note_sheikh"))+': <b>'+esc(item.sname)+'</b> • '+esc(t("note_group"))+': '+esc(topicName(item.g))+'<br>'+esc(t("note_rights"))+'</div>';
     h += '<h4 class="ephead" id="ephead" style="display:none">'+esc(t("all_eps"))+' <span id="epcount"></span></h4><div class="eplist" id="serEps"></div>';
     var others = SERIES.filter(function(x){ return x.sid===sid && x.pid!==pid; }).slice(0,6);
     if(others.length){
