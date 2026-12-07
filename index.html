@@ -892,7 +892,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
       document.getElementById("langMenu").classList.add("hide");
     });
   });
-  qEl.addEventListener("input", function(){ if(parse()[0]!=="sheikh" && parse()[0]!=="series") render(); });
+  qEl.addEventListener("input", function(){ var qv=qEl.value.trim(); if(qv.length>=2 || (parse()[0]!=="sheikh" && parse()[0]!=="series")) render(); });
   qEl.addEventListener("keydown", function(e){ if(e.key==="Enter"){ qEl.blur(); if(parse().length) location.hash="#/"; else render(); } });
   window.addEventListener("hashchange", function(){ if(qEl.value.trim().length<2) render(); else { qEl.value=""; render(); } });
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt=e; var ib=document.getElementById("installBtn"); if(ib) ib.classList.remove("hide"); });
