@@ -1006,7 +1006,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
       + '</div>';
     h += '<div class="bio">'+esc(sh.bio)+'</div>';
     h += '<div class="links"><a class="btn primary" href="'+esc(sh.ch)+'" target="_blank" rel="noopener">'+ytIcon()+' '+esc(t("channel"))+'</a>';
-    h += '<button class="btn" data-share="'+esc(sh.name)+'" data-shareurl="'+esc(location.origin+location.pathname)+'#/sheikh/'+sh.id+'">'+shareIcon()+' '+esc(t("share"))+'</button></div>';
+    h += shareBtns(sh.name, location.origin+location.pathname+'#/sheikh/'+sh.id) + '</div>';
     h += '</section>';
     if(sh.books && sh.books.length){
       h += '<div class="group books"><h4>'+esc(t("books_h"))+' <span class="n">('+sh.books.length+')</span></h4><div class="rows">';
@@ -1052,7 +1052,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     h += '<div class="links" style="margin-top:14px">';
     if(!vid) h += '<button class="btn primary" id="playNow">'+playIcon()+' '+esc(t("play"))+'</button>';
     h += '<a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ytIcon()+' '+esc(t("yt"))+'</a>';
-    h += '<button class="btn" data-share="'+esc(item.title)+' — '+esc(item.sname)+'" data-shareurl="'+esc(location.origin+location.pathname)+'#/series/'+sid+'/'+pid+'">'+shareIcon()+' '+esc(t("share"))+'</button>';
+    h += shareBtns(item.title+' — '+item.sname, location.origin+location.pathname+'#/series/'+sid+'/'+pid);
     h += '</div>';
     h += '<div class="note">'+esc(t("note_sheikh"))+': <b>'+esc(item.sname)+'</b> • '+esc(t("note_group"))+': '+esc(item.g)+'<br>'+esc(t("note_rights"))+'</div>';
     h += '<h4 class="ephead" id="ephead" style="display:none">كل الحلقات <span id="epcount"></span></h4><div class="eplist" id="serEps"></div>';
