@@ -160,11 +160,20 @@ footer a{color:var(--teal);font-weight:800}
 }
 
 /* ---------- nav row + quick actions (v3) ---------- */
-.navrow{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+.navrow{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 10px}
 .navrow::-webkit-scrollbar{display:none}
-.navrow a{white-space:nowrap;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-weight:900;font-size:.92rem;min-height:44px;display:flex;align-items:center}
+.navrow a{white-space:nowrap;padding:9px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-weight:900;font-size:.86rem;min-height:42px;display:flex;align-items:center}
 .navrow a.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .hero .hh{font-size:1.62rem;font-weight:900;letter-spacing:-.4px;margin:4px 0 2px;line-height:1.35}
+.startcard{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(20,140,150,.12),rgba(20,140,150,.03));border:1.8px solid var(--teal);box-shadow:var(--shadow);color:var(--txt)}
+.startcard b{display:block;font-size:1.06rem;font-weight:900}
+.startcard small{display:block;font-size:.8rem;color:var(--mut);font-weight:700;margin-top:3px}
+.startcard .sc{flex:0 0 auto;background:var(--teal);color:#fff;font-weight:900;border-radius:999px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.ftlabel{font-size:.8rem;font-weight:900;color:var(--mut);margin:2px 0 8px}
+.snote{margin:0 0 18px;background:var(--card2);border:1px solid var(--line);border-inline-start:4px solid var(--teal);border-radius:14px;padding:14px 16px;font-size:.88rem;font-weight:700;line-height:1.9;color:var(--txt)}
+.epbadge{flex:0 0 auto;font-size:.72rem;font-weight:900;color:var(--teal);background:rgba(20,140,150,.12);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.topicline{margin-top:12px}
+.lead{font-size:.95rem;font-weight:800;color:var(--mut);margin:0 0 12px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .qbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;min-height:56px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-weight:900;font-size:1rem;box-shadow:var(--shadow);color:var(--txt)}
 .qbtn b{color:var(--teal);font-size:1.15rem;font-weight:900}
@@ -278,6 +287,8 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
       });
     });
   });
+  var START = [["ghunaiman", "PL_djo6pqIN8XdT88FA5QZwRB5rX8O8XXA", 19],["ghafis", "PLcm8QRf2RVexn6FZXeHVnujBiVfXnPK_d", 14],["haitham_talaat", "PLN2jADncOIAL_826zvO8X9o02-iMt-FpO", 21],["mashhour", "PLlSEDIHaODT8rfmfx65nRTLillgGTs15g", 22],["salem", "PLd0FYTQn8z5QxKCpdyIOPsLXTy0P6C31-", 22],["ali_gomaa", "PLxQnfwkf6kshnAKDutYxRFoaSz7XvapnK", 21],["masaed_tayyar", "PLX0-DYnnqJiY", 16],["saad", "PLboI_eyU3PoAZObR2DV45ooq2uS8W9TsX", 18],["badr", "PL8UwzNzHw2CKocnWv4tPiM-yhCn5jToxk", 21],["bin_bayyah", "PLkf1udXg9xYrUxcI0xb1smCClMjyrixBY", 21],["habib_omar", "PLOADiPB0WF8s", 19],["jifri", "PLoIHYx0vytqi2isoVOLEkK3DL4cltGx7C", 18],["samir", "PLSUcSqxe9RhwE4iBpmeZWX1seiWpRG76T", 20],["hashim", "PLh0FnfXb7wwBj6GVkE_q_yuC_9_NTTmhJ", 19],["ahmad_sayyed", "PLZmiPrHYOIsR8BQzb8IVbFthVbJzZxaQh", 14],["huwaini", "PLDB02248FB45AF4BE", 20],["uthaymeen", "PLP0d2ugMIBds", 19]];
+  var shTopic = "";
   var TOPICS = [];
   SERIES.forEach(function(x){ if(TOPICS.indexOf(x.g)<0) TOPICS.push(x.g); });
   var app = document.getElementById("app");
@@ -301,8 +312,8 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     bn:{"tagline": "অফিসিয়াল চ্যানেল থেকে খুতবা, দরস ও সিরিজ", "search": "আলিম, সিরিজ বা বিষয় খুঁজুন…", "hero_h": "খুতবা, দরস ও ইলমি সিরিজ", "hero_p": "প্রখ্যাত দাঈদের পাঠাগার; সবকিছু তাঁদের অফিসিয়াল ইউটিউব চ্যানেল থেকে সরাসরি চলে। একজন আলিম বা একটি বিষয় বেছে নিন।", "sheikhs": "আলিম", "series": "সিরিজ", "topics": "বিষয়", "daily": "আজকের সিরিজ দিয়ে শুরু করুন", "by_topic": "বিষয় অনুযায়ী দেখুন", "sheikhs_h": "আলিমগণ", "recent": "সাম্প্রতিক শোনা", "favs": "আমার পছন্দ", "fav_added": "পছন্দে যোগ হয়েছে ★", "fav_removed": "পছন্দ থেকে সরানো হয়েছে", "home": "→ হোম", "all_sheikhs": "→ সব আলিম", "channel": "অফিসিয়াল চ্যানেল", "share": "শেয়ার", "play": "চালান", "yt": "ইউটিউবে খুলুন", "cover": "চালাতে চাপুন — অফিসিয়াল চ্যানেলের সম্পূর্ণ প্লেলিস্ট", "more": "এই আলিমের অন্য সিরিজ", "note_sheikh": "আলিম", "note_group": "বিভাগ", "note_rights": "বিষয়বস্তু আলিমের অফিসিয়াল ইউটিউব চ্যানেল থেকে চলে; স্বত্ব তাদেরই।", "rights": "<b>স্বত্ব:</b> এই পাঠাগার কিছু সংরক্ষণ করে না। প্রতিটি প্লেয়ার সরাসরি অফিসিয়াল চ্যানেল থেকে সম্প্রচার করে। ফ্রি, বিজ্ঞাপনমুক্ত, ইন্টারনেট লাগবে।", "results": "ফলাফল", "nores_t": "কিছু পাওয়া যায়নি", "nores_p": "অন্য শব্দ চেষ্টা করুন: «সিরাহ», «তাওবা» বা কোনো আলিমের নাম।", "favs_empty_t": "পছন্দের তালিকা খালি", "favs_empty_p": "যেকোনো সিরিজের পাশে ★ চাপুন, এটাই থাকবে।", "inst_t": "পাঠাগারটি স্ক্রিনে ইনস্টল করুন", "inst_p": "অ্যাপের মতো: এক চাপে খুলবে।", "inst_1": "অ্যান্ড্রয়েড: ব্রাউজার মেনু ⋮ → «হোম স্ক্রিনে যোগ করুন»।", "inst_2": "আইফোন: শেয়ার → «হোম স্ক্রিনে যোগ করুন»।", "inst_3": "কম্পিউটার ক্রোম: অ্যাড্রেস বারে ইনস্টল আইকন ⊕।", "inst_btn": "অ্যাপ ইনস্টল করুন", "visitors": "দর্শক", "installs": "ইনস্টল", "foot1": "আলিমদের বিশ্বকোষ — সদকায়ে জারিয়া • সবকিছু অফিসিয়াল চ্যানেল থেকে", "foot2": "© সামি সালেহ ২০২৬ — সর্বস্বত্ব সংরক্ষিত", "inst_guide_t": "আপনার ডিভাইসে ইনস্টলের নিয়ম", "inst_done": "অ্যাপটি আগেই ইনস্টল করা আছে — আইকন থেকে খুলুন।", "inst_guide_android": "১) ক্রোম মেনু খুলুন (উপরে ডানে)।<br>২) «অ্যাপ ইনস্টল করুন» বা «হোম স্ক্রিনে যোগ করুন» বেছে নিন।<br>৩) নিশ্চিত করুন।", "inst_guide_ios": "১) শেয়ার বাটনে চাপুন।<br>২) «হোম স্ক্রিনে যোগ করুন» বেছে নিন।<br>৩) «যোগ করুন» চাপুন।", "inst_guide_desktop": "অ্যাড্রেস বারের ইনস্টল আইকনে চাপুন, বা ক্রোম মেনু → «ইনস্টল»।", "close": "ঠিক আছে", "fs_t": "লেখার আকার", "books_h": "তাঁর রচনাবলি", "books_src": "সূত্র", "books_note": "বইগুলো শুধু পরিচিতির জন্য — এখানে কোনো ফাইল রাখা হয় না। সূত্র: আরবি উইকিপিডিয়া।", "lang": "ভাষা", "notfound_t": "পৃষ্ঠা পাওয়া যায়নি", "notfound_b": "হোমে ফিরুন", "content_note": "আলিমদের অডিও আরবিতে।", "lang_note": "ইন্টারফেস অনূদিত; বিষয়বস্তু আরবিতে।"}
   };
   var L = "ar";
-  Object.assign(T.ar,{ep:"حلقة",eps:"حلقة",eps_unavail:"الحلقات مش متاحة دلوقتي",copy_link:"نسخ الرابط",copied:"✓ تم نسخ الرابط",whatsapp:"واتساب",search_eps:"ابحث في حلقات",all_eps:"كل الحلقات",series_results:"سلسلة فيها نتائج",prompt_copy:"انسخ الرابط:"});
-  Object.assign(T.en,{ep:"episode",eps:"episodes",eps_unavail:"Episodes unavailable right now",copy_link:"Copy link",copied:"✓ Link copied",whatsapp:"WhatsApp",search_eps:"Search episodes of",all_eps:"All episodes",series_results:"series with matches",prompt_copy:"Copy this link:"});
+  Object.assign(T.ar,{start_h:"ابدأ من هنا",start_sub:"سلاسل قصيرة كاملة تقدر تخلصها",start_note:"الصفحة دي لكل الناس: فيها سلاسل قصيرة كاملة من مواضيع أساسية، عشان أي حد يقدر يبدأ ويخلص. مش فتوى شخصية ولا ترشيح شيخ على شيخ، ولو عندك سؤال في دينك ارجع لأهل العلم في بلدك.",start_rule:"طريقة الاختيار: سلسلة كاملة الحلقات من القناة الرسمية، من مواضيع أساسية (عقيدة، تفسير، تدبر، سيرة، رقائق)، وعدد حلقاتها من ٨ لـ٢٢ حلقة.",start_count:"سلسلة مختارة",filter_topic:"فلتر بالموضوع",all_topics:"كل المواضيع",topic:"الموضوع",ep:"حلقة",eps:"حلقة",eps_unavail:"الحلقات مش متاحة دلوقتي",copy_link:"نسخ الرابط",copied:"✓ تم نسخ الرابط",whatsapp:"واتساب",search_eps:"ابحث في حلقات",all_eps:"كل الحلقات",series_results:"سلسلة فيها نتائج",prompt_copy:"انسخ الرابط:"});
+  Object.assign(T.en,{start_h:"Start here",start_sub:"Short, complete series you can finish",start_note:"This page is for everyone: short, complete series from core subjects, so anyone can start and finish. It is not a personal fatwa and not a ranking of one scholar over another. For a question about your own religion, ask the scholars of your country.",start_rule:"How these were chosen: a series that is complete on the official channel, from a core subject (creed, tafsir, reflection, seerah, heart-softeners), with 8 to 22 episodes.",start_count:"selected series",filter_topic:"Filter by topic",all_topics:"All topics",topic:"Topic",ep:"episode",eps:"episodes",eps_unavail:"Episodes unavailable right now",copy_link:"Copy link",copied:"✓ Link copied",whatsapp:"WhatsApp",search_eps:"Search episodes of",all_eps:"All episodes",series_results:"series with matches",prompt_copy:"Copy this link:"});
   var TOPIC_EN = {"سلاسل علمية":"Study series","سيرة وتاريخ":"Seerah & history","رقائق وتزكية":"Heart-softeners","خطب الجمعة":"Friday sermons","فتاوى":"Fatwas","تدبر وقرآن":"Qur'an reflection","سلاسل وبرامج":"Series & programmes","برامج إيمانية":"Faith programmes","المكتبة الكاملة":"Complete library","تفسير وقرآن":"Tafsir & Qur'an","عقيدة ورد الشبهات":"Creed & refutations","دروس ومحاضرات":"Lessons & lectures"};
   function topicName(x){ return (L!=="ar" && TOPIC_EN[x]) ? TOPIC_EN[x] : x; }
   function t(k){ var d=T[L]||T.ar; if(d[k]!==undefined) return d[k]; if(T.en[k]!==undefined) return T.en[k]; return T.ar[k]; }
@@ -362,6 +373,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
       +  '<a class="qbtn" href="#/texts"><span>'+esc(t("texts_t"))+'</span><b>'+TEXTS.length+'</b></a>'
       +  '<a class="qbtn" href="#/tools"><span>'+esc(t("tools_short"))+'</span><b>4</b></a>'
       +  '</div>';
+    h += '<a class="startcard" href="#/start"><div><b>'+esc(t("start_h"))+'</b><small>'+esc(t("start_sub"))+'</small></div><span class="sc">'+START.length+'</span></a>';
     h += '<div class="stats"><div class="stat"><b>'+S.length+'</b> <span>'+esc(t("sheikhs"))+'</span></div><div class="stat"><b>'+SERIES.length+'</b> <span>'+esc(t("series"))+'</span></div><div class="stat"><b>'+TOPICS.length+'</b> <span>'+esc(t("topics"))+'</span></div></div>';
     h += '</section>';
     h += toolsHome();
@@ -394,9 +406,9 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
   function vTopic(topic){
     var list = SERIES.filter(function(x){return x.g===topic;});
     var h = '<a class="crumb" href="#/">'+esc(t("home"))+'</a>';
-    h += '<h3 class="sec">'+esc(topic)+' <span style="font-size:.8rem;color:var(--mut);font-weight:700">('+list.length+')</span></h3>';
+    h += '<h3 class="sec">'+esc(topicName(topic))+' <span style="font-size:.8rem;color:var(--mut);font-weight:700">('+list.length+')</span></h3>';
     h += '<div class="topics" style="margin-bottom:16px">';
-    TOPICS.forEach(function(tp){ h += '<a class="chip'+(tp===topic?" on":"")+'" href="#/topic/'+encodeURIComponent(tp)+'">'+esc(tp)+'</a>'; });
+    TOPICS.forEach(function(tp){ h += '<a class="chip'+(tp===topic?" on":"")+'" href="#/topic/'+encodeURIComponent(tp)+'">'+esc(topicName(tp))+'</a>'; });
     h += '</div><div class="rows">';
     list.forEach(function(x){ h += rowHtml(x); });
     h += '</div>';
@@ -446,6 +458,8 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     h += '<a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ytIcon()+' '+esc(t("yt"))+'</a>';
     h += shareBtns(item.title+' — '+item.sname, location.origin+location.pathname+'#/series/'+sid+'/'+pid);
     h += '</div>';
+    if(L!=="ar") h += '<p class="lnote">'+esc(t("lang_note"))+'</p>';
+    h += '<div class="topicline"><a class="chip small" href="#/topic/'+encodeURIComponent(item.g)+'">'+esc(topicName(item.g))+'</a></div>';
     h += '<div class="note">'+esc(t("note_sheikh"))+': <b>'+esc(item.sname)+'</b> • '+esc(t("note_group"))+': '+esc(topicName(item.g))+'<br>'+esc(t("note_rights"))+'</div>';
     var others = SERIES.filter(function(x){ return x.sid===sid && x.pid!==pid; }).slice(0,6);
     if(others.length){
@@ -453,6 +467,27 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
       others.forEach(function(x){ h += rowHtml(x); });
       h += '</div>';
     }
+    return h;
+  }
+
+  function vStart(){
+    var h='<a class="crumb" href="#/">'+esc(t("home"))+'</a>';
+    h+='<h2 class="sec">'+esc(t("start_h"))+' <span style="font-size:.8rem;color:var(--mut);font-weight:800">('+START.length+')</span></h2>';
+    h+='<p class="lead">'+esc(t("start_sub"))+'</p>';
+    if(L!=="ar") h+='<p class="lnote">'+esc(t("lang_note"))+'</p>';
+    h+='<div class="snote">'+esc(t("start_note"))+'</div>';
+    h+='<div class="rows">';
+    START.forEach(function(it){
+      var x=null;
+      SERIES.forEach(function(y){ if(y.pid===it[1] && y.sid===it[0]) x=y; });
+      if(!x) return;
+      h+='<div class="row"><a class="play" href="#/series/'+esc(x.sid)+'/'+esc(x.pid)+'" aria-label="'+esc(t("play"))+'">'+playIcon()+'</a>'
+        +'<a class="t" href="#/series/'+esc(x.sid)+'/'+esc(x.pid)+'"><b>'+esc(x.title)+'</b><small>'+esc(x.sname)+' • '+esc(topicName(x.g))+'</small></a>'
+        +'<span class="epbadge">'+it[2]+' '+esc(it[2]===1?t("ep"):t("eps"))+'</span></div>';
+    });
+    h+='</div>';
+    h+='<div class="note">'+esc(t("start_rule"))+'</div>';
+    h+='<div class="note">'+esc(t("note_rights"))+'</div>';
     return h;
   }
 
@@ -687,14 +722,29 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
   }
 
 
-  function vSheikhs(){
-    var h='<a class="crumb" href="#/">'+esc(t("home"))+'</a>';
-    h+='<h2 class="sec">'+esc(t("sheikhs_h"))+' <span style="font-size:.8rem;color:var(--mut);font-weight:800">('+S.length+')</span></h2><div class="grid">';
+  function sheikhGrid(ft){
+    var h='<div class="grid">', shown=0;
     S.forEach(function(sh){
-      var n = SERIES.filter(function(x){return x.sid===sh.id;}).length;
+      var ss = SERIES.filter(function(x){return x.sid===sh.id;});
+      if(ft && !ss.some(function(x){return x.g===ft;})) return;
+      shown++;
+      var n = ss.length;
       h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+esc(sh.name)+'</h4><div class="tag">'+esc(sh.tag)+'</div><div class="cnt">'+n+' '+esc(t("series"))+'</div><div class="bio">'+esc(sh.bio)+'</div></div></a>';
     });
-    h+='</div>';
+    if(!shown) h += '<div class="note">'+esc(t("nores_t"))+'</div>';
+    return h+'</div>';
+  }
+  function vSheikhs(){
+    var h='<a class="crumb" href="#/">'+esc(t("home"))+'</a>';
+    h+='<h2 class="sec">'+esc(t("sheikhs_h"))+' <span style="font-size:.8rem;color:var(--mut);font-weight:800">('+S.length+')</span></h2>';
+    h+='<div class="ftlabel">'+esc(t("filter_topic"))+'</div><div class="topics" id="shtopics">';
+    h+='<button type="button" class="chip'+(shTopic?"":" on")+'" data-st="">'+esc(t("all_topics"))+'<span class="n">'+S.length+'</span></button>';
+    TOPICS.forEach(function(tp){
+      var n = S.filter(function(sh){ return SERIES.some(function(x){return x.sid===sh.id && x.g===tp;}); }).length;
+      if(!n) return;
+      h+='<button type="button" class="chip'+(tp===shTopic?" on":"")+'" data-st="'+esc(tp)+'">'+esc(topicName(tp))+'<span class="n">'+n+'</span></button>';
+    });
+    h+='</div><div id="shgridwrap">'+sheikhGrid(shTopic)+'</div>';
     return h;
   }
   function vLessons(){
@@ -739,6 +789,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     else if(p[0]==="tools"){ html = vTools(); }
     else if(p[0]==="sheikhs"){ html = vSheikhs(); }
     else if(p[0]==="lessons"){ html = vLessons(); }
+    else if(p[0]==="start"){ html = vStart(); }
     else if(p[0]==="texts"){ html = vTexts(); }
     else if(p[0]==="text"){ html = vText(decodeURIComponent(p[1]||"")); }
     else { html = vNotFound(); }
@@ -750,6 +801,17 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     if(p[0]==="series") upgradeSeries(p[1], p[2], p[3]);
   }
   function wire(){
+    app.querySelectorAll("[data-st]").forEach(function(b){
+      b.addEventListener("click", function(ev){
+        ev.preventDefault();
+        shTopic = b.getAttribute("data-st") || "";
+        var w = document.getElementById("shgridwrap");
+        if(w) w.innerHTML = sheikhGrid(shTopic);
+        app.querySelectorAll("[data-st]").forEach(function(x){
+          x.classList.toggle("on", (x.getAttribute("data-st")||"") === shTopic);
+        });
+      });
+    });
     app.querySelectorAll("[data-fav]").forEach(function(b){
       b.addEventListener("click", function(ev){
         ev.preventDefault(); ev.stopPropagation();
@@ -1084,4 +1146,4 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
 })();
 </script>
 </body>
-  </html>
+        </html>
