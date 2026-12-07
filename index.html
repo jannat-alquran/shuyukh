@@ -258,7 +258,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
   var FAV_KEY="sh_favs_v2", REC_KEY="sh_recent_v2", TH_KEY="sh_theme", LG_KEY="sh_lang", V_KEY="sh_visit_day";
   var S = SHEIKHS;
   var TEXTS = [];
-  var MANIFEST = {"samir":{"f":["data/samir.json"],"s":8,"e":105},"huwaini":{"f":["data/huwaini.json"],"s":8,"e":162},"badr":{"f":["data/badr.json"],"s":11,"e":116},"shouman":{"f":["data/shouman.json"],"s":14,"e":224},"saydah":{"f":["data/saydah.json"],"s":1,"e":593},"sharawi":{"f":["data/sharawi.json"],"s":8,"e":193},"hassan":{"f":["data/hassan.json"],"s":7,"e":173},"uthaymeen":{"f":["data/uthaymeen.1.json","data/uthaymeen.2.json"],"s":8,"e":1944},"kamali":{"f":["data/kamali.json"],"s":8,"e":365},"abdelkafy":{"f":["data/abdelkafy.json"],"s":9,"e":213}};
+  var MANIFEST = {"samir":{"f":["c1.json"],"s":8,"e":105},"huwaini":{"f":["c1.json"],"s":8,"e":162},"badr":{"f":["c1.json"],"s":11,"e":116},"shouman":{"f":["c1.json"],"s":14,"e":224},"saydah":{"f":["c1.json"],"s":1,"e":593},"sharawi":{"f":["c1.json"],"s":8,"e":193},"hassan":{"f":["c1.json","c2.json"],"s":7,"e":173},"uthaymeen":{"f":["c2.json","c3.json"],"s":8,"e":1944},"kamali":{"f":["c3.json"],"s":8,"e":365},"abdelkafy":{"f":["c3.json","c4.json"],"s":9,"e":213}};
   var EPCACHE = {};
   (function loadTexts(){
     try{
@@ -897,7 +897,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     (function next(i){
       if(i >= m.f.length){ EPCACHE[sid] = acc; return cb(acc); }
       fetch(m.f[i] + "?t=" + Date.now(), {cache:"reload"}).then(function(r){ return r.json(); }).then(function(j){
-        acc = acc.concat(j.s || []); next(i + 1);
+        acc = acc.concat((j.d && j.d[sid]) || j.s || []); next(i + 1);
       }).catch(function(){ next(i + 1); });
     })(0);
   }
