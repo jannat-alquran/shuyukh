@@ -405,7 +405,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     h += '<section class="sheikhhead"><div class="top">'+avatar(sh)+'<div><h2>'+esc(sh.name)+'</h2><div class="tag">'+esc(sh.tag)+' • '+n+' '+esc(t("series"))+'</div></div></div>';
     h += '<div class="bio">'+esc(sh.bio)+'</div>';
     h += '<div class="links"><a class="btn primary" href="'+esc(sh.ch)+'" target="_blank" rel="noopener">'+ytIcon()+' '+esc(t("channel"))+'</a>';
-    h += '<button class="btn" data-share="'+esc(sh.name)+'" data-shareurl="'+esc(location.origin+location.pathname)+'#/sheikh/'+sh.id+'">'+shareIcon()+' '+esc(t("share"))+'</button></div>';
+    h += shareBtns(sh.name, location.origin+location.pathname+'#/sheikh/'+sh.id) + '</div>';
     h += '</section>';
     if(sh.books && sh.books.length){
       h += '<div class="group books"><h4>'+esc(t("books_h"))+' <span class="n">('+sh.books.length+')</span></h4><div class="rows">';
@@ -437,7 +437,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     h += '<div class="links" style="margin-top:14px">';
     h += '<button class="btn primary" id="playNow">'+playIcon()+' '+esc(t("play"))+'</button>';
     h += '<a class="btn" href="'+url+'" target="_blank" rel="noopener">'+ytIcon()+' '+esc(t("yt"))+'</a>';
-    h += '<button class="btn" data-share="'+esc(item.title)+' — '+esc(item.sname)+'" data-shareurl="'+esc(location.origin+location.pathname)+'#/series/'+sid+'/'+pid+'">'+shareIcon()+' '+esc(t("share"))+'</button>';
+    h += shareBtns(item.title+' — '+item.sname, location.origin+location.pathname+'#/series/'+sid+'/'+pid);
     h += '</div>';
     h += '<div class="note">'+esc(t("note_sheikh"))+': <b>'+esc(item.sname)+'</b> • '+esc(t("note_group"))+': '+esc(item.g)+'<br>'+esc(t("note_rights"))+'</div>';
     var others = SERIES.filter(function(x){ return x.sid===sid && x.pid!==pid; }).slice(0,6);
@@ -761,6 +761,14 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
         shareIt(b.getAttribute("data-share"), b.getAttribute("data-shareurl") || location.href);
       });
     });
+    app.querySelectorAll("[data-copy]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var u = b.getAttribute("data-copy");
+        var done = function(){ var o=b.textContent; b.textContent="✓ تم نسخ الرابط"; setTimeout(function(){ b.textContent=o; },1600); };
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(u).then(done).catch(function(){ prompt("انسخ الرابط:", u); }); }
+        else { prompt("انسخ الرابط:", u); }
+      });
+    });
     var cover = document.getElementById("cover");
     var playNow = document.getElementById("playNow");
     if(cover) cover.addEventListener("click", startPlayer);
@@ -795,6 +803,12 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     ifr.referrerPolicy = "strict-origin-when-cross-origin";
     f.innerHTML = "";
     f.appendChild(ifr);
+  }
+
+  function shareBtns(title, url){
+    var w = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url);
+    return '<button class="btn" data-copy="'+esc(url)+'">🔗 نسخ الرابط</button>'
+         + '<a class="btn" href="'+esc(w)+'" target="_blank" rel="noopener">واتساب</a>';
   }
   function shareIt(title, url){
     if(navigator.share){ navigator.share({title:title, text:title, url:url}).catch(function(){}); return; }
