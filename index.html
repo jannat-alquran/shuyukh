@@ -868,6 +868,15 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
       b.classList.toggle("on", b.getAttribute("data-lang")===L);
     });
     document.getElementById("langBtn").setAttribute("aria-label", t("lang"));
+    var sn=document.querySelector("header h1"); if(sn) sn.textContent=t("site_name");
+    var NAVK={"/":"home",sheikhs:"sheikhs_h",lessons:"lessons",texts:"texts_t",tools:"tools_short"};
+    document.querySelectorAll("#navrow a[data-nav]").forEach(function(a){
+      var k=NAVK[a.getAttribute("data-nav")];
+      if(k) a.textContent=t(k).replace(/^→\s*/,"");
+    });
+    var tl=document.getElementById("toolsLink"); if(tl) tl.textContent=t("tools_short");
+    var xl=document.getElementById("textsLink"); if(xl) xl.textContent=t("texts_t");
+    var fl=document.getElementById("favBtn"); if(fl) fl.setAttribute("aria-label", t("favs"));
     render();
   }
   function setTheme(th){
