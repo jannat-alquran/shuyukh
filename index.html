@@ -1017,7 +1017,7 @@ const SHEIKHS = [{"id":"samir","name":"الشيخ سمير مصطفى","tag":"ا
     h += '<section class="sheikhhead"><div class="top">'+avatar(sh)+'<div><h2>'+esc(sh.name)+'</h2><div class="tag">'+esc(sh.tag)+'</div></div></div>';
     h += '<div class="shstats">'
       + '<div class="cs"><b>'+m.s+'</b><span>'+esc(t("series"))+'</span></div>'
-      + '<div class="cs"><b>'+(m.e||0)+'</b><span>'+esc(t("ep"))+'</span></div>'
+      + '<div class="cs"><b>'+(m.e||0)+'</b><span>'+esc((m.e===1)?t("ep"):t("eps"))+'</span></div>'
       + (nb? '<div class="cs"><b>'+nb+'</b><span>'+esc(t("books_h"))+'</span></div>' : '')
       + '</div>';
     h += '<div class="bio">'+esc(sh.bio)+'</div>';
