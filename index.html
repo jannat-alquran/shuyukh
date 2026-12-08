@@ -293,7 +293,7 @@ h2.sec{font-size:1.22rem}
 </footer>
 <div class="toast" id="toast"></div>
 
-<script src="sheikhs-data.js?v=7"></script>
+<script src="sheikhs-data.js?v=8"></script>
 <script>
 const SHEIKHS = window.__SHEIKHS_DATA__||[];
 </script>
@@ -301,9 +301,10 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
 (function(){
   "use strict";
   var FAV_KEY="sh_favs_v2", REC_KEY="sh_recent_v2", TH_KEY="sh_theme", LG_KEY="sh_lang", V_KEY="sh_visit_day";
+  var IWAUD = {};
   var S = SHEIKHS;
   var TEXTS = [];
-  var MANIFEST = {"samir":{"f":["e1.json"],"s":8,"e":105},"huwaini":{"f":["e1.json"],"s":8,"e":162},"badr":{"f":["e1.json"],"s":11,"e":116},"shouman":{"f":["e1.json"],"s":14,"e":224},"saydah":{"f":["e1.json"],"s":1,"e":593},"sharawi":{"f":["e1.json"],"s":8,"e":193},"hassan":{"f":["e1.json"],"s":6,"e":173},"uthaymeen":{"f":["e1.json","e2.json","e3.json"],"s":8,"e":1944},"kamali":{"f":["e3.json"],"s":8,"e":365},"abdelkafy":{"f":["e3.json"],"s":9,"e":213},"ibnbaz":{"f":["e3.json","e4.json"],"s":8,"e":1472},"fawzan":{"f":["e4.json"],"s":8,"e":229},"mughamsi":{"f":["e4.json"],"s":8,"e":197},"munajjid":{"f":["e4.json"],"s":8,"e":169},"yaqoub":{"f":["e4.json"],"s":8,"e":177},"masry":{"f":["e4.json","e5.json","e20.json"],"s":23,"e":734},"adwy":{"f":["e5.json"],"s":8,"e":592},"badr_abdulrazzaq":{"f":["e5.json","e6.json"],"s":8,"e":1760},"khudair":{"f":["e6.json"],"s":8,"e":126},"jibrin":{"f":["e6.json"],"s":8,"e":167},"shathri":{"f":["e6.json"],"s":7,"e":164},"shinqiti":{"f":["e6.json"],"s":8,"e":255},"deddo":{"f":["e6.json","e7.json"],"s":8,"e":627},"nabuls":{"f":["e7.json"],"s":12,"e":252},"ahmad_sayyed":{"f":["e7.json"],"s":12,"e":141},"ruhaily":{"f":["e7.json"],"s":10,"e":43},"salih_alalsheikh":{"f":["e7.json","e8.json"],"s":12,"e":758},"khathlan":{"f":["e8.json"],"s":12,"e":550},"masaed_tayyar":{"f":["e8.json"],"s":12,"e":297},"bazmool":{"f":["e8.json"],"s":7,"e":54},"osaimi":{"f":["e8.json"],"s":12,"e":173},"saad":{"f":["e8.json"],"s":12,"e":145},"sudais":{"f":["e8.json"],"s":4,"e":168},"bin_mesfr":{"f":["e8.json"],"s":9,"e":66},"khaled_rashed":{"f":["e8.json","e9.json"],"s":3,"e":1740},"abdallah_kamel":{"f":["e9.json"],"s":12,"e":197},"alnaqeb":{"f":["e9.json"],"s":12,"e":145},"turki_ghamdi":{"f":["e9.json"],"s":7,"e":151},"ali_gomaa":{"f":["e9.json","e10.json"],"s":20,"e":452},"osama_azhari":{"f":["e10.json"],"s":11,"e":103},"muaiqly":{"f":["e10.json"],"s":11,"e":278},"mosleh":{"f":["e10.json"],"s":13,"e":178},"saad_ghamdi":{"f":["e10.json"],"s":17,"e":304},"afasy":{"f":["e10.json","e11.json"],"s":17,"e":1630},"sergany":{"f":["e11.json"],"s":15,"e":432},"kishk":{"f":["e11.json","e12.json","e13.json","e14.json"],"s":8,"e":5210},"qaradawi":{"f":["e14.json"],"s":21,"e":69},"haitham_talaat":{"f":["e14.json"],"s":13,"e":127},"awadi":{"f":["e14.json","e15.json"],"s":12,"e":351},"barrak":{"f":["e15.json"],"s":16,"e":625},"ghafis":{"f":["e15.json"],"s":21,"e":284},"sadhan":{"f":["e15.json","e16.json"],"s":19,"e":748},"ghunaiman":{"f":["e16.json"],"s":21,"e":579},"shanqiti_ali":{"f":["e16.json","e17.json"],"s":21,"e":999},"muqaddam":{"f":["e17.json"],"s":19,"e":486},"yousri":{"f":["e17.json"],"s":16,"e":313},"hotaybah":{"f":["e17.json"],"s":12,"e":173},"mashhour":{"f":["e17.json","e18.json"],"s":21,"e":405},"hazmi":{"f":["e18.json"],"s":16,"e":135},"hosny":{"f":["e18.json"],"s":19,"e":622},"amr_khaled":{"f":["e18.json"],"s":17,"e":427},"habib_omar":{"f":["e18.json"],"s":14,"e":337},"bin_bayyah":{"f":["e18.json","e19.json"],"s":19,"e":277},"jifri":{"f":["e19.json"],"s":12,"e":206},"salem":{"f":["e19.json"],"s":20,"e":745},"hashim":{"f":["e19.json"],"s":15,"e":147},"khaled_aljalil":{"f":["e22.json"],"s":12,"e":445},"yasser_dosari":{"f":["e23.json"],"s":12,"e":150},"ayed_qarni":{"f":["e23.json"],"s":12,"e":287},"alarefi":{"f":["e21.json"],"s":12,"e":757},"shuraim":{"f":["e23.json"],"s":12,"e":264},"juhani":{"f":["e22.json"],"s":12,"e":481},"kandari":{"f":["e23.json"],"s":12,"e":223},"abdelmaqsoud":{"f":["e24.json"],"s":12,"e":129},"zakir_naik":{"f":["e23.json"],"s":12,"e":253},"abu_shady":{"f":["e23.json"],"s":12,"e":303},"muqbil":{"f":["e23.json"],"s":12,"e":172},"imam_mohammed":{"f":["e21.json"],"s":12,"e":724},"shams_alddin":{"f":["e24.json"],"s":12,"e":111},"elsawy":{"f":["e22.json"],"s":12,"e":403},"maghamsi":{"f":["e25.json"],"s":12,"e":801},"filakawy":{"f":["e25.json"],"s":7,"e":365},"al_qusayr":{"f":["e25.json"],"s":12,"e":275},"alawdah":{"f":["e26.json"],"s":12,"e":361},"al_saad":{"f":["e26.json"],"s":12,"e":146}};
+  var MANIFEST = {"samir":{"f":["e1.json"],"s":8,"e":105},"huwaini":{"f":["e1.json"],"s":8,"e":162},"badr":{"f":["e1.json"],"s":11,"e":116},"shouman":{"f":["e1.json"],"s":14,"e":224},"saydah":{"f":["e1.json"],"s":1,"e":593},"sharawi":{"f":["e1.json"],"s":8,"e":193},"hassan":{"f":["e1.json"],"s":6,"e":173},"uthaymeen":{"f":["e1.json","e2.json","e3.json"],"s":8,"e":1944},"kamali":{"f":["e3.json"],"s":8,"e":365},"abdelkafy":{"f":["e3.json"],"s":9,"e":213},"ibnbaz":{"f":["e3.json","e4.json"],"s":8,"e":1472},"fawzan":{"f":["e4.json"],"s":8,"e":229},"mughamsi":{"f":["e4.json"],"s":8,"e":197},"munajjid":{"f":["e4.json"],"s":8,"e":169},"yaqoub":{"f":["e4.json"],"s":8,"e":177},"masry":{"f":["e4.json","e5.json","e20.json"],"s":23,"e":734},"adwy":{"f":["e5.json"],"s":8,"e":592},"badr_abdulrazzaq":{"f":["e5.json","e6.json"],"s":8,"e":1760},"khudair":{"f":["e6.json"],"s":8,"e":126},"jibrin":{"f":["e6.json"],"s":8,"e":167},"shathri":{"f":["e6.json"],"s":7,"e":164},"shinqiti":{"f":["e6.json"],"s":8,"e":255},"deddo":{"f":["e6.json","e7.json"],"s":8,"e":627},"nabuls":{"f":["e7.json"],"s":12,"e":252},"ahmad_sayyed":{"f":["e7.json"],"s":12,"e":141},"ruhaily":{"f":["e7.json"],"s":10,"e":43},"salih_alalsheikh":{"f":["e7.json","e8.json"],"s":12,"e":758},"khathlan":{"f":["e8.json"],"s":12,"e":550},"masaed_tayyar":{"f":["e8.json"],"s":12,"e":297},"bazmool":{"f":["e8.json"],"s":7,"e":54},"osaimi":{"f":["e8.json"],"s":12,"e":173},"saad":{"f":["e8.json"],"s":12,"e":145},"sudais":{"f":["e8.json"],"s":4,"e":168},"bin_mesfr":{"f":["e8.json"],"s":9,"e":66},"khaled_rashed":{"f":["e8.json","e9.json"],"s":3,"e":1740},"abdallah_kamel":{"f":["e9.json"],"s":12,"e":197},"alnaqeb":{"f":["e9.json"],"s":12,"e":145},"turki_ghamdi":{"f":["e9.json"],"s":7,"e":151},"ali_gomaa":{"f":["e9.json","e10.json"],"s":20,"e":452},"osama_azhari":{"f":["e10.json"],"s":11,"e":103},"muaiqly":{"f":["e10.json"],"s":11,"e":278},"mosleh":{"f":["e10.json"],"s":13,"e":178},"saad_ghamdi":{"f":["e10.json"],"s":17,"e":304},"afasy":{"f":["e10.json","e11.json"],"s":17,"e":1630},"sergany":{"f":["e11.json"],"s":15,"e":432},"kishk":{"f":["e11.json","e12.json","e13.json","e14.json"],"s":8,"e":5210},"qaradawi":{"f":["e14.json"],"s":21,"e":69},"haitham_talaat":{"f":["e14.json"],"s":13,"e":127},"awadi":{"f":["e14.json","e15.json"],"s":12,"e":351},"barrak":{"f":["e15.json"],"s":16,"e":625},"ghafis":{"f":["e15.json"],"s":21,"e":284},"sadhan":{"f":["e15.json","e16.json"],"s":19,"e":748},"ghunaiman":{"f":["e16.json"],"s":21,"e":579},"shanqiti_ali":{"f":["e16.json","e17.json"],"s":21,"e":999},"muqaddam":{"f":["e17.json"],"s":19,"e":486},"yousri":{"f":["e17.json"],"s":16,"e":313},"hotaybah":{"f":["e17.json"],"s":12,"e":173},"mashhour":{"f":["e17.json","e18.json"],"s":21,"e":405},"hazmi":{"f":["e18.json"],"s":16,"e":135},"hosny":{"f":["e18.json"],"s":19,"e":622},"amr_khaled":{"f":["e18.json"],"s":17,"e":427},"habib_omar":{"f":["e18.json"],"s":14,"e":337},"bin_bayyah":{"f":["e18.json","e19.json"],"s":19,"e":277},"jifri":{"f":["e19.json"],"s":12,"e":206},"salem":{"f":["e19.json"],"s":20,"e":745},"hashim":{"f":["e19.json"],"s":15,"e":147},"khaled_aljalil":{"f":["e22.json"],"s":12,"e":445},"yasser_dosari":{"f":["e23.json"],"s":12,"e":150},"ayed_qarni":{"f":["e23.json"],"s":12,"e":287},"alarefi":{"f":["e21.json"],"s":12,"e":757},"shuraim":{"f":["e23.json"],"s":12,"e":264},"juhani":{"f":["e22.json"],"s":12,"e":481},"kandari":{"f":["e23.json"],"s":12,"e":223},"abdelmaqsoud":{"f":["e24.json"],"s":12,"e":129},"zakir_naik":{"f":["e23.json"],"s":12,"e":253},"abu_shady":{"f":["e23.json"],"s":12,"e":303},"muqbil":{"f":["e23.json"],"s":12,"e":172},"imam_mohammed":{"f":["e21.json"],"s":12,"e":724},"shams_alddin":{"f":["e24.json"],"s":12,"e":111},"elsawy":{"f":["e22.json"],"s":12,"e":403},"maghamsi":{"f":["e25.json"],"s":12,"e":801},"filakawy":{"f":["e25.json"],"s":7,"e":365},"al_qusayr":{"f":["e25.json"],"s":12,"e":275},"alawdah":{"f":["e26.json"],"s":12,"e":361},"al_saad":{"f":["e26.json"],"s":12,"e":146},"duwish":{"f":["e27.json"],"s":1,"e":99},"hamidi":{"f":["e27.json"],"s":1,"e":34}};
   var EPCACHE = {};
   (function loadTexts(){
     try{
@@ -540,7 +541,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
     SERIES.forEach(function(x){ if(x.pid===pid && x.sid===sid) item=x; });
     if(!item) return vNotFound();
     addRecent(item);
-    var url = "https://www.youtube.com/playlist?list="+item.pid;
+    var url = item.pid.indexOf("iw:")===0 ? (location.origin+location.pathname+"#/series/"+sid+"/"+encodeURIComponent(pid)) : "https://www.youtube.com/playlist?list="+item.pid;
     var h = '<a class="crumb" href="#/sheikh/'+sid+'">'+esc("→ "+item.sname)+'</a>';
     h += '<h3 class="sec">'+esc(item.title)+'</h3>';
     h += '<div class="playerbox"><div class="frame" id="frame" data-pid="'+esc(item.pid)+'">'
@@ -1038,6 +1039,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
     var f = document.getElementById("frame");
     if(!f || f.querySelector("iframe")) return;
     var pid = f.getAttribute("data-pid");
+    if(pid && pid.indexOf("iw:")===0) return;
     var ifr = document.createElement("iframe");
     ifr.src = "https://www.youtube-nocookie.com/embed/videoseries?list="+encodeURIComponent(pid)+"&rel=0&autoplay=1";
     ifr.title = "player";
@@ -1170,6 +1172,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
           byPid[s.p].e = byPid[s.p].e.concat(s.e); byPid[s.p].n += (s.n || s.e.length);
         });
         var merged = order.map(function(pid){ return byPid[pid]; });
+        merged.forEach(function(se){ (se.e||[]).forEach(function(e){ if(e && e[3]) IWAUD[e[0]] = e[3]; }); });
         EPCACHE[sid] = merged; return cb(merged);
       }
       fetch(m.f[i] + "?t=" + Date.now(), {cache:"reload"}).then(function(r){ return r.json(); }).then(function(j){
@@ -1303,11 +1306,15 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
     if(!item) return vNotFound();
     addRecent(item);
     setLast({sid:sid, pid:pid, vid:vid||"", title:item.title, sname:item.sname, ts:Date.now()});
-    var url = "https://www.youtube.com/playlist?list="+item.pid;
+    var url = item.pid.indexOf("iw:")===0 ? (location.origin+location.pathname+"#/series/"+sid+"/"+encodeURIComponent(pid)) : "https://www.youtube.com/playlist?list="+item.pid;
     var h = '<a class="crumb" href="#/sheikh/'+sid+'">'+esc("→ "+item.sname)+'</a>';
     h += '<h3 class="sec">'+esc(item.title)+'</h3>';
-    if(vid){
+    if(vid && IWAUD[vid]){
+      h += '<div class="playerbox"><div class="frame" style="height:auto;padding:16px 12px"><audio controls preload="metadata" style="width:100%" src="'+esc(IWAUD[vid])+'"></audio><p style="margin:10px 0 0;font-size:14px;opacity:.75">'+esc("تسجيل صوتي — المصدر: إسلام ويب")+'</p></div></div>';
+    } else if(vid){
       h += '<div class="playerbox"><div class="frame"><iframe src="https://www.youtube.com/embed/'+esc(vid)+'?rel=0&hl=ar" title="'+esc(item.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" style="width:100%;height:100%;border:0"></iframe></div></div>';
+    } else if(item.pid.indexOf('iw:')===0){
+      h += '<p class="note" style="margin:10px 0 0">'+esc("اختر أي حلقة من القائمة تحت للتشغيل — كلها تسجيلات صوتية من إسلام ويب.")+'</p>';
     } else {
       h += '<div class="playerbox"><div class="frame" id="frame" data-pid="'+esc(item.pid)+'">'
         + '<div class="cover" id="cover"><div class="big">'+playIcon()+'</div><p>'+esc(t("cover"))+'</p></div></div></div>';
