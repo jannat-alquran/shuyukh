@@ -51,7 +51,8 @@ header.top{position:sticky;top:0;z-index:60;background:var(--card);background:co
 .iconbtn:active{transform:scale(.95)}
 .iconbtn .badge{position:absolute;top:-5px;inset-inline-start:-5px;background:var(--gold);color:#fff;font-size:.66rem;font-weight:800;min-width:19px;height:19px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
 .iconbtn .badge.on{display:flex}
-.search{margin:8px 0 10px;flex:1 1 100%;order:5}
+.logo{order:0}.brand{order:1}#favBtn{order:2}#langBtn{order:3}#fsBtn{order:4}#themeBtn{order:5}
+.search{margin:8px 0 10px;flex:1 1 100%;order:9}
 .search input{width:100%;padding:15px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit;font-size:1rem;font-weight:600;outline:none}
 .search input:focus{border-color:var(--teal2);box-shadow:0 0 0 4px rgba(13,148,136,.12)}
 .search input::placeholder{color:var(--mut);font-weight:500}
@@ -197,8 +198,7 @@ h2.sec{font-size:1.22rem}
   .hero .hh{font-size:2rem}
   /* desktop header: logo + name, search in the middle, buttons at the edge */
   .top-in{flex-wrap:nowrap;gap:10px;padding:10px 0}
-  .logo{order:0}
-  .brand{order:1;flex:0 1 auto;max-width:34%}
+  .brand{flex:0 1 auto;max-width:34%}
   .search{order:2;flex:1 1 320px;max-width:620px;margin:0 12px}
   #favBtn{order:3}
   #langBtn{order:4}
