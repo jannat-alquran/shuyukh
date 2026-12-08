@@ -40,8 +40,8 @@ a{color:inherit;text-decoration:none}
 button{font-family:inherit;font-size:inherit;cursor:pointer}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 /* ---------- header ---------- */
-header.top{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:12px;padding:12px 0}
+header.top{position:sticky;top:0;z-index:60;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
 .logo{width:46px;height:46px;border-radius:14px;flex:0 0 auto;background:linear-gradient(140deg,var(--teal2),#0b4f4a 70%);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(13,148,136,.28)}
 .logo svg{width:26px;height:26px}
 .brand{flex:1 1 auto;min-width:0}
@@ -51,7 +51,7 @@ header.top{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--c
 .iconbtn:active{transform:scale(.95)}
 .iconbtn .badge{position:absolute;top:-5px;inset-inline-start:-5px;background:var(--gold);color:#fff;font-size:.66rem;font-weight:800;min-width:19px;height:19px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
 .iconbtn .badge.on{display:flex}
-.search{margin:2px 0 12px}
+.search{margin:8px 0 10px;flex:1 1 100%;order:5}
 .search input{width:100%;padding:15px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit;font-size:1rem;font-weight:600;outline:none}
 .search input:focus{border-color:var(--teal2);box-shadow:0 0 0 4px rgba(13,148,136,.12)}
 .search input::placeholder{color:var(--mut);font-weight:500}
@@ -195,6 +195,20 @@ h2.sec{font-size:1.22rem}
   .quick{grid-template-columns:repeat(4,1fr)}
   .grid{grid-template-columns:1fr 1fr}
   .hero .hh{font-size:2rem}
+  /* desktop header: logo + name, search in the middle, buttons at the edge */
+  .top-in{flex-wrap:nowrap;gap:10px;padding:10px 0}
+  .logo{order:0}
+  .brand{order:1;flex:0 1 auto;max-width:34%}
+  .search{order:2;flex:1 1 320px;max-width:620px;margin:0 12px}
+  #favBtn{order:3}
+  #langBtn{order:4}
+  #fsBtn{order:5}
+  #themeBtn{order:6}
+  .navrow{padding:2px 0 10px}
+}
+@media(min-width:1400px){
+  .wrap{max-width:1220px}
+  .grid{grid-template-columns:repeat(3,1fr)}
 }
 
 .shstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
@@ -235,13 +249,13 @@ h2.sec{font-size:1.22rem}
         <h1>موسوعة الشيوخ</h1>
         <p id="tagline">خطب ودروس وسلاسل من القنوات الرسمية</p>
       </a>
-      <button class="iconbtn" id="favBtn" aria-label="مفضلتي">★<span class="badge" id="favCount">0</span></button>
+          <div class="search">
+      <input id="q" type="search" autocomplete="off" placeholder="ابحث باسم شيخ أو عنوان سلسلة أو موضوع…" aria-label="بحث">
+    </div>
+<button class="iconbtn" id="favBtn" aria-label="مفضلتي">★<span class="badge" id="favCount">0</span></button>
       <button class="iconbtn" id="langBtn" aria-label="اللغة">🌐</button>
       <button class="iconbtn" id="fsBtn" aria-label="حجم الخط" title="حجم الخط">أ+</button>
       <button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر">🌙</button>
-    </div>
-    <div class="search">
-      <input id="q" type="search" autocomplete="off" placeholder="ابحث باسم شيخ أو عنوان سلسلة أو موضوع…" aria-label="بحث">
     </div>
     <nav class="navrow" id="navrow">
       <a href="#/" data-nav="/">الرئيسية</a>
