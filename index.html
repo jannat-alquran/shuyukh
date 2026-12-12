@@ -1065,28 +1065,24 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
   }
 
   /* ---------------- counters (free, no personal data) ---------------- */
-  var CAPI = "https://abacus.jasoncameron.dev";
+  var CAPI = "https://sami-stats.samisaleh875.workers.dev";
   function paintCount(id, n){ var el=document.getElementById(id); if(el && typeof n==="number"){ el.textContent=n.toLocaleString("en-US"); } }
-  function countHit(key){
-    fetch(CAPI+"/hit/shuyukh-site/"+key).then(function(r){ return r.json(); }).then(function(d){ paintCount("c-"+key, d.value||0); }).catch(function(){ paintCount("c-"+key, 0); });
-  }
-  function countGet(key){
-    fetch(CAPI+"/get/shuyukh-site/"+key).then(function(r){ return r.json(); }).then(function(d){ paintCount("c-"+key, d.value||0); }).catch(function(){ paintCount("c-"+key, 0); });
-  }
+  function paintAll(d){ if(!d) return; paintCount("c-visits-v2", d.total||0); paintCount("c-installs", d.dl||0); }
   function counters(){
     var qs = new URLSearchParams(location.search);
-    var owner = false;
+    var owner = false, test = false;
     try{
       if(qs.get("owner")==="1"){ localStorage.setItem("sh_owner","1"); }
       owner = localStorage.getItem("sh_owner")==="1";
     }catch(e){}
-    var test = qs.get("test")==="1" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    countGet("installs");
-    if(owner || test){ countGet("visits-v2"); return; }
-    var today = new Date().toISOString().slice(0,10);
-    var seen = null;
+    test = qs.get("test")==="1" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var today = new Date().toISOString().slice(0,10), seen = null;
     try{ seen = localStorage.getItem(V_KEY); }catch(e){}
-    if(seen === today){ countGet("visits-v2"); } else { countHit("visits-v2"); try{ localStorage.setItem(V_KEY, today); }catch(e){} }
+    var url = CAPI + ((owner || test || seen === today) ? "/n?site=jannat" : "/hit?site=jannat");
+    fetch(url, { cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ paintAll(d); try{ localStorage.setItem(V_KEY, today); }catch(e){} })
+      .catch(function(){});
   }
 
   /* ---------------- language, theme, boot ---------------- */
