@@ -76,7 +76,18 @@ export class Inbox {
         b.type, b.name, b.url, b.message, b.contact, b.ip, b.ua, Date.now());
       return Response.json({ ok: true });
     }
-    if (u.pathname === '/hit' || u.pathname === '/n') {
+    if (u.pathname === '/dlhit') {
+      const rows = [...this.sql.exec("SELECT n FROM counters WHERE name='downloads'")];
+      if (rows.length) this.sql.exec("UPDATE counters SET n = n + 1 WHERE name='downloads'");
+      else this.sql.exec("INSERT INTO counters(name,n) VALUES('downloads',1)");
+      const r2 = [...this.sql.exec("SELECT n FROM counters WHERE name='downloads'")];
+      return Response.json({ ok: true, total: r2.length ? r2[0].n : 0 });
+    }
+    if (u.pathname === '/dl') {
+      const rows = [...this.sql.exec("SELECT n FROM counters WHERE name='downloads'")];
+      return Response.json({ ok: true, total: rows.length ? rows[0].n : 0 });
+    }
+    if (u.pathname === '/hit' || u.pathname === '/n' || u.pathname === '/dl' || u.pathname === '/dlhit') {
       this.sql.exec("CREATE TABLE IF NOT EXISTS counters(name TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)");
     }
     if (u.pathname === '/hit') {
@@ -116,7 +127,13 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
-    if (u.pathname === '/api/counter' || u.pathname === '/api/counter/hit') {
+    if (u.pathname === '/api/dl') {
+      const doStub = env.INBOX.get(env.INBOX.idFromName('main'));
+      await doStub.fetch('https://do/dlhit');
+      return Response.redirect('https://shuyukh.pages.dev/app/shuyukh.apk', 302);
+    }
+
+    if (u.pathname === '/api/counter' || u.pathname === '/api/counter/hit' || u.pathname === '/api/dl') {
       const path = u.pathname === '/api/counter/hit' ? '/hit' : '/n';
       const doStub = env.INBOX.get(env.INBOX.idFromName('main'));
       const r = await doStub.fetch('https://do' + path);
