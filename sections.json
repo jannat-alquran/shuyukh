@@ -370,6 +370,66 @@
   ],
   "hamidi": [
    "tazkiya"
+  ],
+  "alkhamees": [
+   "fiqh",
+   "hadith",
+   "fatwa"
+  ],
+  "alawadhy": [
+   "sira",
+   "tazkiya"
+  ],
+  "ghaleez": [
+   "tazkiya"
+  ],
+  "hazimi": [
+   "usra",
+   "tazkiya"
+  ],
+  "elamri": [
+   "tazkiya"
+  ],
+  "shaal": [
+   "fiqh",
+   "tazkiya"
+  ],
+  "nufais": [
+   "qiraat"
+  ],
+  "yaqoubi": [
+   "fiqh",
+   "tazkiya"
+  ],
+  "swaid": [
+   "qiraat"
+  ],
+  "rifat": [
+   "qiraat"
+  ],
+  "karima": [
+   "fiqh",
+   "fatwa"
+  ],
+  "masrawi": [
+   "qiraat"
+  ],
+  "ramadan": [
+   "tazkiya"
+  ],
+  "rajhi": [
+   "fiqh",
+   "aqeedah"
+  ],
+  "albani": [
+   "hadith"
+  ],
+  "hamza": [
+   "sira",
+   "tazkiya"
+  ],
+  "abdulbasit": [
+   "qiraat"
   ]
  }
 }

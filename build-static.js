@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * مولد الصفحات الثابتة لموسوعة «الخطب والدروس» (shuyukh.pages.dev)
+ * مولد الصفحات الثابتة لموقع «موسوعة الشيوخ» (shuyukh.pages.dev)
  * ---------------------------------------------------------------
  * يقرأ: sheikhs-data.js + sections.json + MANIFEST من index.html + ملفات e*.json
  * ينتج:
@@ -231,7 +231,8 @@ a.ep{text-decoration:none}
 a.ep:hover{background:var(--card2)}
 .crumbbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 a.sheikh{text-decoration:none}
-.secsum{font-size:.9rem;font-weight:700;color:var(--mut);margin:0 0 6px}
+.secsum{font-size:.95rem;font-weight:700;color:#2c4655;margin:0 0 6px}
+.sharelinks{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:26px 0 4px}
 `;
 fs.writeFileSync(path.join(ROOT, 'site.css'),
   styles.replace(/url\("cairo-ar\.woff2"\)/g, 'url("/cairo-ar.woff2")') + extraCss);
@@ -250,19 +251,30 @@ function headerHtml(active) {
     '<a href="' + href + '"' + (active === k ? ' class="on"' : '') + '>' + label + '</a>').join('');
   return '<header class="top">\n  <div class="wrap">\n    <div class="top-in">\n'
     + '      <a href="/" class="logo" aria-label="الرئيسية">' + LOGO_SVG + '</a>\n'
-    + '      <a class="brand" href="/" aria-label="الرئيسية"><h1>الخطب والدروس</h1><p>خطب ودروس وسلاسل من القنوات الرسمية</p></a>\n'
+    + '      <a class="brand" href="/" aria-label="الرئيسية"><h1>موسوعة الشيوخ</h1><p>الخطب والدروس والسلاسل من القنوات الرسمية</p></a>\n'
     + '    </div>\n    <nav class="navrow">' + nav + '</nav>\n  </div>\n</header>\n';
 }
 
 function footerHtml() {
   return '<footer>\n'
-    + '  <div class="footlinks"><a href="/sections/">الأقسام</a><a href="/latest/">آخر الإضافات</a><a href="/suggest/">اقترح شيخ</a><a href="/report/">بلّغ عن لينك مكسور</a><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener">كل روابطي</a><a href="https://jannat-alquran.github.io/privacy.html">سياسة الخصوصية</a><a href="https://jannat-alquran.github.io/terms.html">الشروط والأحكام</a><a href="https://jannat-alquran.github.io/contact.html">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>\n'
-    + '  <div>© 2026 سامي صالح — جميع الحقوق محفوظة</div>\n'
-    + '  <div class="footnote">الخطب والدروس — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>\n'
+    + '  <a class="appdl" href="/#/app"><svg viewBox="0 0 24 24"><path d="M12 3v10.5l3.5-3.5 1.4 1.4L12 16.3l-4.9-4.9 1.4-1.4L12 13.5V3zM5 19h14v2H5z"/></svg> تحميل التطبيق</a>\n'
+    + '  <div class="counters"><span>👁 <b id="c-visits-v2">—</b> <span>زائر</span></span><span>⬇ <b id="c-installs">—</b> <span>تثبيت</span></span></div>\n'
+    + '  <div class="footlinks"><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener">كل روابطي</a><a href="https://jannat-alquran.github.io/privacy.html">سياسة الخصوصية</a><a href="https://jannat-alquran.github.io/terms.html">الشروط والأحكام</a><a href="https://jannat-alquran.github.io/contact.html">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>\n'
+    + '  <div class="footnote">موسوعة الشيوخ — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>\n'
     + '  <div class="footnote" id="foot-rights">المحتوى من القنوات الرسمية على يوتيوب والحقوق لأصحابها، والموقع مجاني وبلا إعلانات.</div>\n'
+    + '  <div class="footcopy">© 2026 سامي صالح — جميع الحقوق محفوظة</div>\n'
     + '</footer>\n';
 }
 
+function countersScript() {
+  return '<script>(function(){'
+    + 'var C="https://sami-stats.samisaleh875.workers.dev/n?site=jannat";'
+    + 'fetch(C,{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){'
+    + 'var v=document.getElementById("c-visits-v2"),i=document.getElementById("c-installs");'
+    + 'if(v&&d&&typeof d.total==="number")v.textContent=d.total;'
+    + 'if(i&&d&&typeof d.dl==="number")i.textContent=d.dl;'
+    + '}).catch(function(){});})();</script>\n';
+}
 function shell(opts) {
   const ld = (opts.ld || []).filter(Boolean)
     .map(o => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>').join('\n');
@@ -275,7 +287,7 @@ function shell(opts) {
     + '<meta name="theme-color" content="#0f766e">\n'
     + '<meta name="robots" content="' + (opts.robots || 'index,follow') + '">\n'
     + '<meta property="og:type" content="' + (opts.ogType || 'website') + '">\n'
-    + '<meta property="og:site_name" content="جنة القرءان">\n'
+    + '<meta property="og:site_name" content="موسوعة الشيوخ">\n'
     + '<meta property="og:locale" content="ar_AR">\n'
     + '<meta property="og:title" content="' + esc(opts.title) + '">\n'
     + '<meta property="og:description" content="' + esc(opts.desc) + '">\n'
@@ -292,9 +304,12 @@ function shell(opts) {
     + ld + '\n'
     + '</head>\n<body>\n'
     + headerHtml(opts.active)
-    + '<main class="wrap staticwrap">\n' + opts.body + '\n</main>\n'
+    + '<main class="wrap staticwrap">\n' + opts.body + '\n'
+    + (opts.noShare ? '' : '<div class="sharelinks"><a class="btn" href="/suggest/">اقترح شيخ</a><a class="btn" href="/report/">بلّغ عن لينك مكسور</a><a class="btn" href="/latest/">آخر الإضافات</a><a class="btn" href="/sections/">الأقسام</a></div>\n')
+    + '</main>\n'
     + footerHtml()
     + '<script defer src="/sami-a11y.js?v=2.3"></script>\n'
+    + countersScript()
     + '</body>\n</html>\n';
 }
 
@@ -341,7 +356,7 @@ const RIGHTS = 'الموسوعة لا تستضيف ولا تعيد رفع أي �
 /* ---------------- صفحة شيخ ---------------- */
 function sheikhPage(sh) {
   const url = SITE + '/sheikh/' + sh.id + '/';
-  const title = sh.name + ' — الخطب والدروس والسلاسل | جنة القرءان';
+  const title = 'موسوعة الشيوخ — ' + sh.name;
   const desc = (sh.bio || '').slice(0, 140) + (sh.bio && sh.bio.length > 140 ? '…' : '')
     + ' سلاسل وخطب ' + sh.name + ' من قناته الرسمية على يوتيوب: ' + sl(sh._series.length) + ' و' + pl(sh._eps) + '.';
 
@@ -391,7 +406,7 @@ function sheikhPage(sh) {
 /* ---------------- صفحة سلسلة ---------------- */
 function seriesPage(s, sh) {
   const url = SITE + '/series/' + s.slugEnc + '/';
-  const title = s.title + ' — ' + sh.name + ' | الخطب والدروس';
+  const title = 'موسوعة الشيوخ — ' + s.title + ' — ' + sh.name;
   const isIw = String(s.pid).indexOf('iw:') === 0;
   const desc = s.title + ' — ' + sh.name + (s.g ? ' (' + s.g + ')' : '') + ': ' + pl(s.epCount)
     + (isIw ? ' من تسجيلات إسلام ويب الصوتية، مجانية وبلا إعلانات.'
@@ -438,7 +453,7 @@ function seriesPage(s, sh) {
   const ld = [{
     '@context': 'https://schema.org', '@type': 'CollectionPage',
     name: s.title, description: desc, url: url, inLanguage: 'ar',
-    isPartOf: { '@type': 'WebSite', name: 'الخطب والدروس', url: SITE + '/' },
+    isPartOf: { '@type': 'WebSite', name: 'موسوعة الشيوخ', url: SITE + '/' },
     about: { '@type': 'Person', name: sh.name, url: SITE + '/sheikh/' + sh.id + '/' },
     mainEntity: {
       '@type': 'ItemList', numberOfItems: s.epCount,
@@ -455,7 +470,7 @@ function seriesPage(s, sh) {
 /* ---------------- فهرس الشيوخ ---------------- */
 function sheikhIndexPage() {
   const url = SITE + '/sheikh/';
-  const title = 'كل الشيوخ — ' + num(SHEIKHS.length) + ' شيخًا وداعية | الخطب والدروس';
+  const title = 'موسوعة الشيوخ — كل الشيوخ (' + num(SHEIKHS.length) + ')';
   const desc = 'فهرس كل شيوخ ودعاة الموسوعة (' + num(SHEIKHS.length) + ' شيخًا): ' + num(SERIES.length)
     + ' سلسلة و' + num(SHEIKHS.reduce((a, s) => a + s._eps, 0)) + ' حلقة، تُعرض من قنواتهم الرسمية على يوتيوب، مجانية وبلا إعلانات.';
   let body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a><a class="crumb" href="/sections/">→ الأقسام</a></div>\n';
@@ -478,8 +493,8 @@ function sectionStats(id) {
 }
 function sectionsIndexPage() {
   const url = SITE + '/sections/';
-  const title = 'أقسام الموسوعة — العقيدة والفقه والحديث والتفسير | الخطب والدروس';
-  const desc = 'أقسام موسوعة الخطب والدروس: ' + SECS.map(s => s.name).join('، ') + '. كل قسم فيه شيوخه وسلاسله من القنوات الرسمية، مجانًا وبلا إعلانات.';
+  const title = 'موسوعة الشيوخ — أقسام الموسوعة';
+  const desc = 'أقسام موسوعة الشيوخ: ' + SECS.map(s => s.name).join('، ') + '. كل قسم فيه شيوخه وسلاسله من القنوات الرسمية، مجانًا وبلا إعلانات.';
   let body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a><a class="crumb" href="/sheikh/">كل الشيوخ</a></div>\n';
   body += '<h3 class="sec">أقسام الموسوعة (' + num(SECS.length) + ')</h3>\n';
   body += '<div class="grid">\n';
@@ -500,8 +515,8 @@ function sectionsIndexPage() {
 function sectionPage(sec) {
   const url = SITE + '/section/' + sec.id + '/';
   const st = sectionStats(sec.id);
-  const title = sec.name + ' — شيوخ وسلاسل | الخطب والدروس';
-  const desc = 'قسم ' + sec.name + ' في موسوعة الخطب والدروس: ' + sec.desc + '. '
+  const title = 'موسوعة الشيوخ — قسم ' + sec.name;
+  const desc = 'قسم ' + sec.name + ' في موسوعة الشيوخ: ' + sec.desc + '. '
     + num(st.sheikhs.length) + ' شيخًا و' + num(st.series) + ' سلسلة و' + num(st.eps) + ' حلقة من القنوات الرسمية، مجانًا وبلا إعلانات.';
   let body = '<div class="crumbbar"><a class="crumb" href="/sections/">→ كل الأقسام</a><a class="crumb" href="/sheikh/">كل الشيوخ</a></div>\n';
   body += '<h3 class="sec">' + esc(sec.name) + '</h3>\n';
@@ -539,8 +554,8 @@ const LATEST = SERIES.slice().sort((a, b) => (b.added || '').localeCompare(a.add
 function latestPage() {
   const url = SITE + '/latest/';
   const items = LATEST.slice(0, 100);
-  const title = 'آخر الإضافات — أحدث السلاسل في الموسوعة | الخطب والدروس';
-  const desc = 'أحدث السلاسل المضافة لموسوعة الخطب والدروس (' + num(SERIES.length) + ' سلسلة إجمالًا)، من القنوات الرسمية لأصحابها، مجانًا وبلا إعلانات.';
+  const title = 'موسوعة الشيوخ — آخر الإضافات';
+  const desc = 'أحدث السلاسل المضافة لموسوعة الشيوخ (' + num(SERIES.length) + ' سلسلة إجمالًا)، من القنوات الرسمية لأصحابها، مجانًا وبلا إعلانات.';
   let body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a><a class="crumb" href="/sheikh/">كل الشيوخ</a></div>\n';
   body += '<h3 class="sec">آخر الإضافات</h3>\n';
   body += '<div class="rows">\n';
@@ -596,7 +611,7 @@ function formPage(cfg) {
     + '</form>\n';
   body += '<div class="note">' + esc(RIGHTS) + '</div>\n';
   body += '<script>' + js + '</script>\n';
-  return shell({ title: cfg.title + ' | الخطب والدروس', desc: cfg.intro, canonical: url, body, ld: [], active: '', robots: 'index,follow' });
+  return shell({ title: 'موسوعة الشيوخ — ' + cfg.title, desc: cfg.intro, canonical: url, body, ld: [], active: '', robots: 'index,follow', noShare: true });
 }
 
 /* ---------------- صفحة قراءة الرسايل (اختيارية) ---------------- */
@@ -636,8 +651,8 @@ function notFoundPage() {
     + '<a class="btn" href="/sheikh/">كل الشيوخ</a>'
     + '</div></div>';
   return shell({
-    title: 'الصفحة غير موجودة | الخطب والدروس',
-    desc: 'الصفحة المطلوبة غير موجودة. تصفّح الأقسام والشيوخ والسلاسل في موسوعة الخطب والدروس.',
+    title: 'موسوعة الشيوخ — الصفحة غير موجودة',
+    desc: 'الصفحة المطلوبة غير موجودة. تصفّح الأقسام والشيوخ والسلاسل في موسوعة الشيوخ.',
     canonical: SITE + '/404.html', body, ld: [], active: '', robots: 'noindex,follow'
   });
 }
@@ -728,7 +743,9 @@ function homeBlock() {
     + '<div style="margin-bottom:6px">' + secLinks + '</div>'
     + '<h3 style="font-size:19px;margin:18px 0 8px;color:#0f766e">آخر الإضافات</h3>'
     + '<ul style="font-size:16px;margin:0;padding-inline-start:22px">' + latest + '</ul>'
-    + '<p style="font-size:16px;margin:10px 0 0"><a href="/latest/" style="color:#0f766e;font-weight:800">كل الإضافات ←</a></p>';
+    + '<p style="font-size:16px;margin:10px 0 0"><a href="/latest/" style="color:#0f766e;font-weight:800">كل الإضافات ←</a></p>'
+    + '<h3 style="font-size:19px;margin:18px 0 8px;color:#0f766e">شارك معنا</h3>'
+    + '<p style="font-size:16px;margin:0"><a href="/suggest/" style="color:#0f766e;font-weight:800">اقترح شيخًا</a> · <a href="/report/" style="color:#0f766e;font-weight:800">بلّغ عن لينك مكسور</a></p>';
 }
 {
   const re = /<!--AUTO:HOME:START-->[\s\S]*?<!--AUTO:HOME:END-->/;
