@@ -272,6 +272,20 @@ a.sheikh{text-decoration:none}
 .secsum{font-size:.95rem;font-weight:700;color:#2c4655;margin:0 0 6px}
 .sharelinks{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:26px 0 4px}
 `;
+// بصمة إصدار لملفات البيانات عشان المتصفح ما يفضلش على نسخة قديمة
+try {
+  const dHash = require('crypto').createHash('md5')
+    .update(fs.readFileSync(path.join(ROOT, 'sheikhs-data.js')))
+    .update(fs.readFileSync(path.join(ROOT, 'sections.json')))
+    .digest('hex').slice(0, 8);
+  const idxPath = path.join(ROOT, 'index.html');
+  let idx = fs.readFileSync(idxPath, 'utf8');
+  const before = idx;
+  idx = idx.replace(/sheikhs-data\.js\?v=[^"']*/g, 'sheikhs-data.js?v=' + dHash)
+           .replace(/sections-data\.js\?v=[^"']*/g, 'sections-data.js?v=' + dHash);
+  if (idx !== before) fs.writeFileSync(idxPath, idx);
+} catch (e) { console.log('تحذير: تعذر تحديث بصمة البيانات', e.message); }
+
 fs.writeFileSync(path.join(ROOT, 'site.css'),
   styles.replace(/url\("cairo-ar\.woff2"\)/g, 'url("/cairo-ar.woff2")') + extraCss);
 
