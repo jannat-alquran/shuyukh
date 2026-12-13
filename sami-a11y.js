@@ -1,4 +1,4 @@
-/* © سامي صالح. Shared accessibility control, v2.1. No network requests. */
+/* © سامي صالح. Shared accessibility control, v2.2. No network requests. */
 (() => {
   'use strict';
   const script = document.currentScript;
@@ -84,7 +84,9 @@
     const q = s => shadow.querySelector(s);
     const theme = document.createElement('style');
     theme.textContent = `html[data-sami-contrast],html[data-sami-contrast] body{background:#000!important;color:#fff!important}
-    html[data-sami-contrast] body :where(:not(sami-a11y,svg,svg *,img,picture,video,canvas,iframe)){color:#fff!important;background-color:#000!important;background-image:none!important;border-color:#fff!important;text-shadow:none!important;box-shadow:none!important}
+    html[data-sami-contrast] body :where(:not(sami-a11y,svg,svg *,img,picture,video,canvas,iframe)){color:#fff!important;background-image:none!important;border-color:#fff!important;text-shadow:none!important;box-shadow:none!important}
+    html[data-sami-contrast] body :where(div,section,article,aside,main,header,footer,nav,figure,figcaption,fieldset,form,dialog,details,summary,blockquote,pre,p,h1,h2,h3,h4,h5,h6,ul,ol,li,dl,dt,dd,table,thead,tbody,tfoot,caption,tr,th,td,button,input,select,textarea,[role="button"]:not(a,span,strong,em,b,i,small,mark,code)){background-color:#000!important}
+    html[data-sami-contrast] body :where(span,a,strong,em,b,i,small,mark,code,abbr,cite,del,dfn,kbd,label,q,s,samp,sub,sup,time,u,var){background-color:transparent!important}
     html[data-sami-contrast] body :is(a,a *){color:#ffed59!important;text-decoration:underline!important}
     html[data-sami-contrast] body :where(button,input,select,textarea,[role="button"]){outline:1px solid #fff;outline-offset:-1px}
     html[data-sami-contrast] body :focus-visible{outline:3px solid #ffed59!important;outline-offset:2px!important}
