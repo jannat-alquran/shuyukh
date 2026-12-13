@@ -187,7 +187,7 @@
     // Re-check after late styles and any later page initializer. Idempotent writes avoid loops.
     if (document.readyState !== 'complete') window.addEventListener('load',refreshAppearance,{once:true});
     window.addEventListener('pageshow',()=>{read(false);refreshAppearance();});
-    const watchAppearance = new MutationObserver(appearanceApply);
+    const watchAppearance = new MutationObserver(()=>{const d=isDark()?"dark":"light";if(appearance!==d){appearance=d;persist();render();}});
     watchAppearance.observe(root,{attributes:true,attributeFilter:['data-theme','data-jqt','data-jqdark']});
     watchAppearance.observe(document.body,{attributes:true,attributeFilter:['class']});
 
