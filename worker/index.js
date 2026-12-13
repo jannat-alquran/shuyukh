@@ -29,6 +29,19 @@ function originOk(req) {
   try { return ORIGIN.test(new URL(o).hostname); } catch (e) { return false; }
 }
 
+function keyOk(req, env) {
+  const k = req.headers.get('x-inbox-key') || '';
+  if (!env.READ_KEY || !k) return false;
+  if (k.length !== env.READ_KEY.length) return false;
+  let d = 0;
+  for (let i = 0; i < k.length; i++) d |= k.charCodeAt(i) ^ env.READ_KEY.charCodeAt(i);
+  return d === 0;
+}
+
+function notFound() {
+  return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+}
+
 function clean(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ').trim().slice(0, max);
 }
@@ -49,6 +62,7 @@ export class Inbox {
       ua TEXT,
       ts INTEGER
     )`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS counters(name TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)`);
   }
 
   async fetch(request) {
@@ -61,6 +75,18 @@ export class Inbox {
       this.sql.exec('INSERT INTO msgs(type,name,url,message,contact,ip,ua,ts) VALUES(?,?,?,?,?,?,?,?)',
         b.type, b.name, b.url, b.message, b.contact, b.ip, b.ua, Date.now());
       return Response.json({ ok: true });
+    }
+    if (u.pathname === '/hit' || u.pathname === '/n') {
+      this.sql.exec("CREATE TABLE IF NOT EXISTS counters(name TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)");
+    }
+    if (u.pathname === '/hit') {
+      this.sql.exec("INSERT INTO counters(name,n) VALUES('visits',1) ON CONFLICT(name) DO UPDATE SET n = n + 1");
+      const r = this.sql.exec("SELECT n FROM counters WHERE name='visits'").one();
+      return Response.json({ ok: true, total: r ? r.n : 0 });
+    }
+    if (u.pathname === '/n') {
+      const r = this.sql.exec("SELECT n FROM counters WHERE name='visits'").one();
+      return Response.json({ ok: true, total: r ? r.n : 0 });
     }
     if (u.pathname === '/del') {
       const id = parseInt(u.searchParams.get('id') || '', 10);
@@ -87,6 +113,13 @@ export default {
     const u = new URL(request.url);
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    if (u.pathname === '/api/counter' || u.pathname === '/api/counter/hit') {
+      const path = u.pathname === '/api/counter/hit' ? '/hit' : '/n';
+      const r = await stub.fetch('https://do' + path);
+      const out = await r.json();
+      return Response.json(out, { headers: Object.assign({}, cors, { 'Cache-Control': 'no-store' }) });
+    }
 
     if (u.pathname === '/api/ping') {
       return Response.json({ ok: true, service: 'shuyukh-forms' }, { headers: cors });
@@ -122,17 +155,13 @@ export default {
     }
 
     if (u.pathname === '/api/del' && request.method === 'GET') {
-      if (!env.READ_KEY || u.searchParams.get('key') !== env.READ_KEY) {
-        return Response.json({ ok: false, error: 'key' }, { status: 403, headers: cors });
-      }
+      if (!keyOk(request, env)) return notFound();
       const r = await stub.fetch('https://do/del?id=' + encodeURIComponent(u.searchParams.get('id') || ''));
       return Response.json(await r.json(), { headers: cors });
     }
 
     if (u.pathname === '/api/list' && request.method === 'GET') {
-      if (!env.READ_KEY || u.searchParams.get('key') !== env.READ_KEY) {
-        return Response.json({ ok: false, error: 'key' }, { status: 403, headers: cors });
-      }
+      if (!keyOk(request, env)) return notFound();
       const r = await stub.fetch('https://do/list?limit=' + encodeURIComponent(u.searchParams.get('limit') || '100'));
       const out = await r.json();
       return Response.json(out, { headers: cors });

@@ -296,7 +296,6 @@ function headerHtml(active) {
 function footerHtml() {
   return '<footer>\n'
     + '  <a class="appdl" href="/#/app"><svg viewBox="0 0 24 24"><path d="M12 3v10.5l3.5-3.5 1.4 1.4L12 16.3l-4.9-4.9 1.4-1.4L12 13.5V3zM5 19h14v2H5z"/></svg> تحميل التطبيق</a>\n'
-    + '  <div class="counters"><span>👁 <b id="c-visits-v2">—</b> <span>زائر</span></span><span>⬇ <b id="c-installs">—</b> <span>تثبيت</span></span></div>\n'
     + '  <div class="footlinks"><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener">كل روابطي</a><a href="https://jannat-alquran.github.io/privacy.html">سياسة الخصوصية</a><a href="https://jannat-alquran.github.io/terms.html">الشروط والأحكام</a><a href="https://jannat-alquran.github.io/contact.html">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>\n'
     + '  <div class="footnote">موسوعة الشيوخ — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>\n'
     + '  <div class="footnote" id="foot-rights">المحتوى من القنوات الرسمية على يوتيوب والحقوق لأصحابها، والموقع مجاني وبلا إعلانات.</div>\n'
@@ -304,15 +303,6 @@ function footerHtml() {
     + '</footer>\n';
 }
 
-function countersScript() {
-  return '<script>(function(){'
-    + 'var C="https://sami-stats.samisaleh875.workers.dev/n?site=jannat";'
-    + 'fetch(C,{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){'
-    + 'var v=document.getElementById("c-visits-v2"),i=document.getElementById("c-installs");'
-    + 'if(v&&d&&typeof d.total==="number")v.textContent=d.total;'
-    + 'if(i&&d&&typeof d.dl==="number")i.textContent=d.dl;'
-    + '}).catch(function(){});})();</script>\n';
-}
 function shell(opts) {
   const ld = (opts.ld || []).filter(Boolean)
     .map(o => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>').join('\n');
@@ -347,7 +337,6 @@ function shell(opts) {
     + '</main>\n'
     + footerHtml()
     + '<script defer src="/sami-a11y.js?v=2.3"></script>\n'
-    + countersScript()
     + '</body>\n</html>\n';
 }
 
@@ -662,29 +651,42 @@ function formPage(cfg) {
 }
 
 /* ---------------- صفحة قراءة الرسايل (اختيارية) ---------------- */
-function inboxPage(cfg) {
-  const url = SITE + cfg.adminPath + '/';
+function inboxPage() {
+  const url = SITE + '/inbox/';
   const js = '(function(){'
-    + 'var K=' + JSON.stringify(cfg.readKey) + ',W=' + JSON.stringify(WORKER + '/api/list') + ';'
-    + 'var box=document.getElementById("inbox");'
+    + 'var W=' + JSON.stringify(WORKER + '/api/list') + ';'
+    + 'var box=document.getElementById("inbox"),form=document.getElementById("kf"),inp=document.getElementById("k"),err=document.getElementById("kerr");'
+    + 'function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}'
     + 'function d(t){try{return new Date(t).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"});}catch(e){return String(t);}}'
-    + 'fetch(W+"?key="+encodeURIComponent(K)+"&limit=200").then(function(r){return r.json();}).then(function(j){'
-    + 'if(!j.ok){box.innerHTML="<p>مش قادر أقرأ الرسايل: "+(j.error||"")+"</p>";return;}'
-    + 'document.getElementById("cnt").textContent=j.total;'
-    + 'if(!j.items.length){box.innerHTML="<p>مفيش رسايل لحد الآن.</p>";return;}'
-    + 'var h="";j.items.forEach(function(it){'
+    + 'function load(k){'
+    + 'fetch(W,{headers:{"x-inbox-key":k},cache:"no-store"}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j||{}};});})'
+    + '.then(function(x){'
+    + 'if(x.s===404||!x.j.ok){if(err)err.textContent="المفتاح غلط.";try{localStorage.removeItem("sh_inbox_key");}catch(e){}if(form)form.style.display="";return;}'
+    + 'try{localStorage.setItem("sh_inbox_key",k);}catch(e){}'
+    + 'if(form)form.style.display="none";'
+    + 'var c=document.getElementById("cnt");if(c)c.textContent=x.j.total;'
+    + 'if(!x.j.items.length){box.innerHTML="<p>مفيش رسايل لحد الآن.</p>";return;}'
+    + 'var h="";x.j.items.forEach(function(it){'
     + 'var t=it.type==="report"?"بلاغ لينك مكسور":"اقتراح شيخ";'
-    + 'h+="<div class=inboxitem><div class=h><span>"+t+"</span><span>•</span><span>"+d(it.ts)+"</span>"+(it.name?"<span>• "+it.name.replace(/[<>&]/g,"")+"</span>":"")+(it.contact?"<span>• "+it.contact.replace(/[<>&]/g,"")+"</span>":"")+"</div>";'
-    + 'h+="<div class=b>"+String(it.message||"").replace(/[<>&]/g,function(c){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[c];})+"</div>";'
-    + 'if(it.url){h+="<div class=u>"+String(it.url).replace(/[<>&"]/g,"")+"</div>";}'
+    + 'h+="<div class=inboxitem><div class=h><span>"+t+"</span><span>•</span><span>"+d(it.ts)+"</span>"+(it.name?"<span>• "+esc(it.name)+"</span>":"")+(it.contact?"<span>• "+esc(it.contact)+"</span>":"")+"</div>";'
+    + 'h+="<div class=b>"+esc(it.message)+"</div>";'
+    + 'if(it.url)h+="<div class=u>"+esc(it.url)+"</div>";'
     + 'h+="</div>";});'
-    + 'box.innerHTML=h;}).catch(function(){box.innerHTML="<p>مش قادر أقرأ الرسايل دلوقتي.</p>";});})();';
+    + 'box.innerHTML=h;'
+    + '}).catch(function(){if(err)err.textContent="مش قادر أوصل للخدمة دلوقتي.";});'
+    + '}'
+    + 'if(form)form.addEventListener("submit",function(ev){ev.preventDefault();if(err)err.textContent="";load(inp.value.trim());});'
+    + 'var saved="";try{saved=localStorage.getItem("sh_inbox_key")||"";}catch(e){}'
+    + 'if(saved){if(form)form.style.display="none";load(saved);}'
+    + '})();';
   const body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a></div>\n'
     + '<h3 class="sec">صندوق الرسايل <span class="n">(<b id="cnt">—</b>)</span></h3>\n'
-    + '<p class="secsum">اقتراحات الشيوخ وبلاغات اللينكات المكسورة اللي وصلت من الزوار.</p>\n'
-    + '<div id="inbox"><p>جارٍ التحميل…</p></div>\n'
+    + '<form class="fform" id="kf"><div class="row2"><label for="k">مفتاح القراءة</label>'
+    + '<input id="k" type="password" autocomplete="off" placeholder="الصق المفتاح"></div>'
+    + '<button type="submit">افتح</button><div class="hint" id="kerr" style="margin-top:8px"></div></form>\n'
+    + '<div id="inbox"><p>محتاج المفتاح الأول.</p></div>\n'
     + '<script>' + js + '</script>\n';
-  return shell({ title: 'صندوق الرسايل', desc: 'صفحة داخلية لقراءة رسايل الموسوعة.', canonical: url, body, ld: [], active: '', robots: 'noindex,nofollow' });
+  return shell({ title: 'موسوعة الشيوخ — صندوق الرسايل', desc: 'صفحة داخلية لقراءة رسايل الموسوعة.', canonical: url, body, ld: [], active: '', robots: 'noindex,nofollow', noShare: true });
 }
 
 /* ---------------- صفحة 404 ---------------- */
@@ -758,24 +760,9 @@ fs.writeFileSync(path.join(ROOT, 'sections-data.js'),
   'window.__SEC_NAMES__=' + JSON.stringify(secNames) + ';\n'
   + 'window.__SEC_SHEIKH__=' + JSON.stringify(SHEIKH_SECS) + ';\n');
 
-/* صفحة صندوق الرسايل (محلية، مش في الريبو) */
-const LOCAL_CFG = path.join(ROOT, 'forms.local.json');
-if (fs.existsSync(LOCAL_CFG)) {
-  const raw = JSON.parse(fs.readFileSync(LOCAL_CFG, 'utf8'));
-  const cfg = {
-    adminPath: raw.admin_path || raw.adminPath || '',
-    readKey: raw.read_key || raw.readKey || ''
-  };
-  if (cfg.adminPath && cfg.readKey) {
-    const rel = cfg.adminPath.replace(/^\//, '');
-    writePage(rel, inboxPage(cfg));
-    console.log('صفحة الرسايل: ' + cfg.adminPath + '/');
-  } else {
-    console.log('تحذير: forms.local.json ناقص admin_path أو read_key');
-  }
-} else {
-  console.log('forms.local.json مش موجود — مفيش صفحة رسايل');
-}
+/* صفحة صندوق الرسايل — محمية بمفتاح، مش في الريبو */
+writePage('inbox', inboxPage());
+
 
 /* ---------------- حقن قسم الرئيسية (الأقسام + آخر الإضافات) ---------------- */
 function homeBlock() {
