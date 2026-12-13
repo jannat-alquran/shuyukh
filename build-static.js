@@ -313,6 +313,7 @@ function shell(opts) {
   const ld = (opts.ld || []).filter(Boolean)
     .map(o => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>').join('\n');
   return '<!DOCTYPE html>\n<html lang="ar" dir="rtl" data-theme="light">\n<head>\n'
+    + '<script>/* GHMIRROR */if(/\.github\.io$/i.test(location.hostname)){location.replace("https://shuyukh.pages.dev"+(location.pathname.replace(/^\\/shuyukh/,"")||"/")+location.search+location.hash);}</script>\n'
     + '<meta charset="utf-8">\n'
     + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
     + '<title>' + esc(opts.title) + '</title>\n'
