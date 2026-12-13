@@ -1,63 +1,71 @@
-/* © سامي صالح. Shared accessibility control, v2. No network requests. */
+/* © سامي صالح. Shared accessibility control, v2.1. No network requests. */
 (() => {
   'use strict';
   const script = document.currentScript;
   const boot = () => {
     if (document.querySelector('sami-a11y') || document.querySelector('[data-existing-a11y]')) return;
-    const key = 'sami.a11y.v1';
+    const key = 'sami.a11y.v2';
+    const legacyKey = 'sami.a11y.v1';
     const sizes = [0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
     const english = !/^ar(?:-|$)/i.test(document.documentElement.lang || 'ar');
     const msg = english
       ? ['Text, contrast and colours','Smaller text','Larger text','High contrast','Reset','Close','Site colour','Dark mode','Light mode']
       : ['حجم الخط والتباين والألوان','تصغير الخط','تكبير الخط','تباين عالي','رجوع للوضع الأصلي','إغلاق','لون الموقع','الوضع الليلي','الوضع الفاتح'];
     const PALETTES = [['bronze','برونزي'],['sky','سماوي'],['gold','ذهبي'],['emerald','زمردي']];
-    const PKEY = 'jq_theme', DKEY = 'th', SKEY = 'sh_theme', PDEF = 'bronze';
-    let index = 1, contrast = false;
-
-    const paletteCSS = () => {
-      try { return getComputedStyle(document.documentElement).getPropertyValue('--t-bg1').trim() !== ''; } catch (_) { return false; }
+    const PDEF = 'bronze';
+    const root = document.documentElement;
+    let index = 1, contrast = false, palette = null, appearance = null;
+    const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+    const store = (k,v) => { try { localStorage.setItem(k,JSON.stringify(v)); } catch (_) {} };
+    const unpack = v => { try { return JSON.parse(v); } catch (_) { return v; } };
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    const cleanPalette = v => PALETTES.some(([k])=>k===v) ? v : null;
+    const mode = v => {
+      if (v === 'dark' || v === 'd') return 'dark';
+      if (v === 'light' || v === 'l') return 'light';
+      return null;
     };
-    const themeAttr = () => document.documentElement.hasAttribute('data-theme');
-    const supportsDark = () => {
-      if (themeAttr()) return true;
-      try {
-        for (const sheet of document.styleSheets) {
-          let rules; try { rules = sheet.cssRules; } catch (_) { continue; }
-          if (!rules) continue;
-          for (const rule of rules) {
-            const sel = rule.selectorText || '';
-            if (/body\.dark|\[data-theme=["']?dark/.test(sel)) return true;
-          }
+    function capabilities() {
+      let attr = root.hasAttribute('data-theme'), body = document.body.classList.contains('dark');
+      function visit(rules) {
+        for (const rule of rules) {
+          const sel = rule.selectorText || '';
+          if (/\[data-theme\s*=\s*["']?dark\b/i.test(sel)) attr = true;
+          if (/\bbody\.dark\b/i.test(sel)) body = true;
+          if (rule.cssRules && !(attr && body)) visit(rule.cssRules);
+          if (attr && body) return;
         }
-      } catch (_) {}
-      return false;
-    };
-    const readPalette = () => { try { return localStorage.getItem(PKEY) || PDEF; } catch (_) { return PDEF; } };
-    const applyPalette = k => {
-      document.documentElement.setAttribute('data-jqt', k);
-      try { localStorage.setItem(PKEY, k); } catch (_) {}
-    };
-    const isDark = () => themeAttr()
-      ? document.documentElement.getAttribute('data-theme') === 'dark'
-      : document.body.classList.contains('dark');
-    const setDark = on => {
-      if (themeAttr()) {
-        document.documentElement.setAttribute('data-theme', on ? 'dark' : 'light');
-        try { localStorage.setItem(SKEY, JSON.stringify(on ? 'dark' : 'light')); } catch (_) {}
-      } else {
-        document.body.classList.toggle('dark', on);
-        try { localStorage.setItem(DKEY, on ? 'd' : 'l'); } catch (_) {}
       }
-    };
-
-    function read() {
-      try {
-        const v = JSON.parse(localStorage.getItem(key) || '{}');
-        index = Number.isInteger(v.index) && v.index >= 0 && v.index < sizes.length ? v.index : 1;
-        contrast = v.contrast === true;
-      } catch (_) { index = 1; contrast = false; }
+      for (const sheet of document.styleSheets) {
+        if (attr && body) break;
+        try { visit(sheet.cssRules || []); } catch (_) {}
+      }
+      const palettes = (root.hasAttribute('data-jqt') || getComputedStyle(root).getPropertyValue('--t-bg1').trim() !== '');
+      return {attr,body,palettes};
     }
-    read();
+    let caps = capabilities();
+    const isDark = () => caps.attr ? root.getAttribute('data-theme') === 'dark' : document.body.classList.contains('dark');
+    function appearanceApply() {
+      if (caps.palettes && palette && root.getAttribute('data-jqt') !== palette) root.setAttribute('data-jqt',palette);
+      if (appearance === null) return;
+      if (caps.attr && root.getAttribute('data-theme') !== appearance) root.setAttribute('data-theme',appearance);
+      if (caps.body && document.body.classList.contains('dark') !== (appearance === 'dark')) document.body.classList.toggle('dark',appearance === 'dark');
+      if (caps.palettes && root.getAttribute('data-jqdark') !== (appearance === 'dark' ? '1' : '0')) root.setAttribute('data-jqdark',appearance === 'dark' ? '1' : '0');
+    }
+    function persist() { store(key,{index,contrast,palette,appearance}); }
+    function read(migrate) {
+      const fresh = obj(unpack(get(key))), old = obj(unpack(get(legacyKey)));
+      const validIndex = n => Number.isInteger(n) && n >= 0 && n < sizes.length;
+      index = validIndex(fresh.index) ? fresh.index : (validIndex(old.index) ? old.index : 1);
+      contrast = typeof fresh.contrast === 'boolean' ? fresh.contrast : old.contrast === true;
+      const primary = caps.attr ? 'sh_theme' : 'th';
+      const secondary = primary === 'th' ? 'sh_theme' : 'th';
+      palette = cleanPalette(fresh.palette) || (migrate ? cleanPalette(unpack(get('jq_theme'))) : null);
+      appearance = mode(fresh.appearance) || (migrate ? (mode(unpack(get(primary))) || mode(unpack(get(secondary)))) : null);
+      if (migrate && (validIndex(old.index) || typeof old.contrast === 'boolean' || palette !== null || appearance !== null)) persist();
+    }
+    read(true);
+    appearanceApply();
     const host = document.createElement('sami-a11y');
     host.dir = english ? 'ltr' : 'rtl';
     if (script && script.dataset.side === 'start') host.setAttribute('data-side','start');
@@ -134,6 +142,7 @@
       q('output').textContent = new Intl.NumberFormat(english ? 'en' : 'ar-EG',{style:'percent'}).format(sizes[index]);
       q('#minus').disabled = index === 0; q('#plus').disabled = index === sizes.length-1;
       q('#high').setAttribute('aria-pressed',String(contrast));
+      appearanceApply();
       const dark = isDark();
       const dbtn = q('#dark');
       if (dbtn) { dbtn.setAttribute('aria-pressed',String(dark)); dbtn.textContent = dark ? msg[8] : msg[7]; }
@@ -142,7 +151,7 @@
       }
       queue(true);
     }
-    function save(){ try {localStorage.setItem(key,JSON.stringify({index,contrast}));}catch(_){} render(); }
+    function save(){ persist(); render(); }
     function show(open,focus=true) {
       q('section').hidden=!open; q('#toggle').setAttribute('aria-expanded',String(open));
       if (focus) (open ? (q('#minus').disabled?q('#plus'):q('#minus')) : q('#toggle')).focus();
@@ -151,27 +160,38 @@
     q('#plus').onclick=()=>{index=Math.min(index+1,sizes.length-1);save();if(q('#plus').disabled)q('#minus').focus();};
     q('#minus').onclick=()=>{index=Math.max(index-1,0);save();if(q('#minus').disabled)q('#plus').focus();};
     q('#high').onclick=()=>{contrast=!contrast;save();};
-    q('#reset').onclick=()=>{index=1;contrast=false;if(paletteCSS())applyPalette(PDEF);if(supportsDark())setDark(false);save();};
+    q('#reset').onclick=()=>{index=1;contrast=false;if(caps.palettes)palette=PDEF;if(caps.attr||caps.body)appearance='light';save();};
 
-    if (paletteCSS()) {
+    function setupAppearance() {
+      if (caps.palettes && !q('#pals').children.length) {
       const wrap = q('#palwrap'); wrap.hidden = false;
       const box = q('#pals');
       for (const [k,label] of PALETTES) {
         const b = document.createElement('button');
         b.type='button'; b.dataset.k=k; b.textContent=label;
-        b.onclick = () => { applyPalette(k); render(); };
+        b.onclick = () => { palette=k; save(); };
         box.append(b);
       }
-      applyPalette(readPalette());
+      }
+      if (caps.attr || caps.body) q('#darkwrap').hidden = false;
     }
-    if (supportsDark()) {
-      q('#darkwrap').hidden = false;
-      q('#dark').onclick = () => { setDark(!isDark()); render(); };
+    q('#dark').onclick = () => { appearance=isDark()?'light':'dark'; save(); };
+    setupAppearance();
+    function refreshAppearance() {
+      const next = capabilities();
+      caps = {attr:caps.attr||next.attr,body:caps.body||next.body,palettes:caps.palettes||next.palettes};
+      setupAppearance(); appearanceApply(); render();
     }
+    // Re-check after late styles and any later page initializer. Idempotent writes avoid loops.
+    if (document.readyState !== 'complete') window.addEventListener('load',refreshAppearance,{once:true});
+    window.addEventListener('pageshow',()=>{read(false);refreshAppearance();});
+    const watchAppearance = new MutationObserver(appearanceApply);
+    watchAppearance.observe(root,{attributes:true,attributeFilter:['data-theme','data-jqt','data-jqdark']});
+    watchAppearance.observe(document.body,{attributes:true,attributeFilter:['class']});
 
     shadow.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('section').hidden){e.stopPropagation();show(false);}});
     document.addEventListener('pointerdown',e=>{if(!q('section').hidden&&!e.composedPath().includes(host))show(false,false);});
-    window.addEventListener('storage',e=>{if(e.key===key||e.key===null){read();render();}});
+    window.addEventListener('storage',e=>{if(e.key===key||e.key===null){read(false);render();}});
     window.addEventListener('resize',()=>{if(index!==1)queue(false);},{passive:true});
     new MutationObserver(()=>{if(index!==1)queue(false);}).observe(document.body,{subtree:true,childList:true});
     render();
