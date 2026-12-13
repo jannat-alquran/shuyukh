@@ -434,6 +434,23 @@
   "murad": [
    "fiqh",
    "aqeedah"
+  ],
+  "hosari": [
+   "qiraat"
+  ],
+  "minshawi": [
+   "qiraat"
+  ],
+  "mustafa_ismail": [
+   "qiraat"
+  ],
+  "samarrai": [
+   "tafsir",
+   "lugha"
+  ],
+  "tarefe": [
+   "hadith",
+   "fiqh"
   ]
  }
 }
