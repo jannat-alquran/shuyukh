@@ -381,6 +381,7 @@
    "tazkiya"
   ],
   "ghaleez": [
+   "shabab",
    "tazkiya"
   ],
   "hazimi": [
@@ -462,6 +463,16 @@
   "shehri": [
    "lugha",
    "tafsir"
+  ],
+  "ouni": [
+   "lugha"
+  ],
+  "hulaibi": [
+   "usra"
+  ],
+  "mishari": [
+   "shabab",
+   "sira"
   ]
  }
 }
