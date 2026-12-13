@@ -451,6 +451,17 @@
   "tarefe": [
    "hadith",
    "fiqh"
+  ],
+  "bakkar": [
+   "usra",
+   "tazkiya"
+  ],
+  "jasem": [
+   "usra"
+  ],
+  "shehri": [
+   "lugha",
+   "tafsir"
   ]
  }
 }
