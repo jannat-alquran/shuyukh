@@ -46,11 +46,13 @@ header.top{position:sticky;top:0;z-index:60;background:var(--card);background:co
 .brand{flex:1 1 auto;min-width:0}
 .brand h1{font-size:1.24rem;font-weight:900;letter-spacing:-.2px;line-height:1.3}
 .brand p{font-size:.74rem;color:var(--mut);font-weight:600;line-height:1.4;margin-top:1px}
-.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);display:flex;align-items:center;justify-content:center;font-size:1.05rem;position:relative;flex:0 0 auto}
+.iconbtn{width:50px;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--txt);display:flex;align-items:center;justify-content:center;font-size:1.35rem;position:relative;flex:0 0 auto;text-decoration:none}
+.iconbtn svg{width:26px;height:26px;fill:currentColor;display:block}
+#dlBtn{background:linear-gradient(140deg,var(--teal2),#0b4f4a);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(13,148,136,.3)}
 .iconbtn:active{transform:scale(.95)}
 .iconbtn .badge{position:absolute;top:-5px;inset-inline-start:-5px;background:var(--gold);color:#fff;font-size:.66rem;font-weight:800;min-width:19px;height:19px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
 .iconbtn .badge.on{display:flex}
-.logo{order:0}.brand{order:1}#favBtn{order:2}#langBtn{order:3}#themeBtn{order:5}
+.logo{order:0}.brand{order:1}#favBtn{order:2}#themeBtn{order:3}#langBtn{order:4}#dlBtn{order:5}
 .search{margin:8px 0 10px;flex:1 1 100%;order:9}
 .search input{width:100%;padding:15px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit;font-size:1rem;font-weight:600;outline:none}
 .search input:focus{border-color:var(--teal2);box-shadow:0 0 0 4px rgba(13,148,136,.12)}
@@ -191,7 +193,8 @@ footer a{color:var(--teal);font-weight:800}
   .brand p{display:none}
   .logo{width:34px;height:34px;border-radius:12px;font-size:1rem}
   .logo svg{width:20px;height:20px}
-  .iconbtn{width:34px;height:34px;border-radius:10px;font-size:.9rem}
+  .iconbtn{width:40px;height:40px;border-radius:11px;font-size:1.05rem}
+  .iconbtn svg{width:21px;height:21px}
   .top-in{gap:5px;padding:8px 0}
   .sheikh{flex-direction:row}
 }
@@ -237,8 +240,9 @@ h2.sec{font-size:1.22rem}
   .brand{flex:0 1 auto;max-width:34%}
   .search{order:2;flex:1 1 320px;max-width:620px;margin:0 12px}
   #favBtn{order:3}
-  #langBtn{order:4}
-  #themeBtn{order:6}
+  #themeBtn{order:4}
+  #langBtn{order:5}
+  #dlBtn{order:6}
   .navrow{padding:2px 0 10px}
 }
 @media(min-width:1400px){
@@ -288,6 +292,7 @@ h2.sec{font-size:1.22rem}
       <input id="q" type="search" autocomplete="off" placeholder="ابحث باسم شيخ أو عنوان سلسلة أو موضوع…" aria-label="بحث">
     </div>
 <button class="iconbtn" id="favBtn" aria-label="مفضلتي">★<span class="badge" id="favCount">0</span></button>
+      <a class="iconbtn" id="dlBtn" href="https://shuyukh-forms.samisaleh875.workers.dev/api/dl" aria-label="تحميل التطبيق" title="تحميل التطبيق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a1.2 1.2 0 0 1 1.2 1.2v8.1l2.6-2.6a1.2 1.2 0 0 1 1.7 1.7l-4.6 4.6a1.2 1.2 0 0 1-1.7 0L6.5 10.9a1.2 1.2 0 0 1 1.7-1.7l2.6 2.6V3.7A1.2 1.2 0 0 1 12 2.5zM4.5 18.2a1.2 1.2 0 0 1 1.2 1.2v.6h12.6v-.6a1.2 1.2 0 0 1 2.4 0v1.2a1.8 1.8 0 0 1-1.8 1.8H5.1a1.8 1.8 0 0 1-1.8-1.8v-1.2a1.2 1.2 0 0 1 1.2-1.2z"/></svg></a>
       <button class="iconbtn" id="langBtn" aria-label="اللغة">🌐</button>
             <button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر">🌙</button>
     </div>
