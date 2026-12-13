@@ -181,11 +181,12 @@ const SEC_BY_ID = {};
 SECS.forEach(s => { SEC_BY_ID[s.id] = s; });
 const SHEIKH_SECS = SEC_DATA.sheikhs;
 function secsOf(sid) { return (SHEIKH_SECS[sid] || []).filter(id => SEC_BY_ID[id]); }
-function secChipsHtml(sid) {
+function secChipsHtml(sid, plain) {
   const ids = secsOf(sid);
   if (!ids.length) return '';
-  return '<div class="secrow">' + ids.map(id =>
-    '<a class="secchip" href="/section/' + id + '/">' + esc(SEC_BY_ID[id].name) + '</a>').join('') + '</div>';
+  return '<div class="secrow">' + ids.map(id => plain
+    ? '<span class="secchip">' + esc(SEC_BY_ID[id].name) + '</span>'
+    : '<a class="secchip" href="/section/' + id + '/">' + esc(SEC_BY_ID[id].name) + '</a>').join('') + '</div>';
 }
 
 /* ---------------- صفحة كتب مرجعية ---------------- */
@@ -382,8 +383,8 @@ function sheikhCard(sh) {
   return '<a class="sheikh" href="/sheikh/' + sh.id + '/">' + avatarHtml(sh)
     + '<div class="info"><h4>' + esc(sh.name) + '</h4>'
     + (sh.tag ? '<div class="tag">' + esc(sh.tag) + '</div>' : '')
-    + secChipsHtml(sh.id)
-    + '<div class="cnt">' + sl(sh._series.length) + ' • ' + pl(sh._eps) + '</div>'
+    + secChipsHtml(sh.id, true)
+    + '<div class="cnt">' + (sh.kind === 'alim' ? esc(sh.era || '') : (sl(sh._series.length) + ' • ' + pl(sh._eps))) + '</div>'
     + (sh.bio ? '<div class="bio">' + esc(sh.bio) + '</div>' : '')
     + '</div></a>';
 }
@@ -411,7 +412,9 @@ function sheikhPage(sh) {
   const url = SITE + '/sheikh/' + sh.id + '/';
   const title = 'موسوعة الشيوخ — ' + sh.name;
   const desc = (sh.bio || '').slice(0, 140) + (sh.bio && sh.bio.length > 140 ? '…' : '')
-    + ' سلاسل وخطب ' + sh.name + ' من قناته الرسمية على يوتيوب: ' + sl(sh._series.length) + ' و' + pl(sh._eps) + '.';
+    + (sh.kind === 'alim'
+      ? ' — بطاقة عالم موثقة في موسوعة الشيوخ: التخصص والبلد والزمن وأهم الأعمال ومصادرها.'
+      : ' سلاسل وخطب ' + sh.name + ' من قناته الرسمية على يوتيوب: ' + sl(sh._series.length) + ' و' + pl(sh._eps) + '.');
 
   let body = '<div class="crumbbar"><a class="crumb" href="/sheikh/">→ كل الشيوخ</a>'
     + (secsOf(sh.id)[0] ? '<a class="crumb" href="/section/' + secsOf(sh.id)[0] + '/">→ ' + esc(SEC_BY_ID[secsOf(sh.id)[0]].name) + '</a>' : '')
@@ -419,12 +422,23 @@ function sheikhPage(sh) {
   body += '<section class="sheikhhead">\n';
   body += '  <div class="top">' + avatarHtml(sh) + '<div><h2>' + esc(sh.name) + '</h2>'
     + (sh.tag ? '<div class="tag">' + esc(sh.tag) + '</div>' : '') + secChipsHtml(sh.id) + '</div></div>\n';
-  body += '  <div class="shstats">'
-    + '<div class="cs"><b>' + num(sh._series.length) + '</b><span>سلسلة</span></div>'
-    + '<div class="cs"><b>' + num(sh._eps) + '</b><span>حلقة</span></div>'
-    + '<div class="cs"><b>' + num(Object.keys(sh.groups || {}).length) + '</b><span>مجموعة</span></div>'
-    + '</div>\n';
+  if (sh.kind !== 'alim') {
+    body += '  <div class="shstats">'
+      + '<div class="cs"><b>' + num(sh._series.length) + '</b><span>سلسلة</span></div>'
+      + '<div class="cs"><b>' + num(sh._eps) + '</b><span>حلقة</span></div>'
+      + '<div class="cs"><b>' + num(Object.keys(sh.groups || {}).length) + '</b><span>مجموعة</span></div>'
+      + '</div>\n';
+  }
   if (sh.bio) body += '  <div class="bio">' + esc(sh.bio) + '</div>\n';
+  if (Array.isArray(sh.facts) && sh.facts.length) {
+    body += '  <div class="facts"><h4>' + (sh.kind === 'alim' ? 'بطاقة العالم' : 'بطاقة الشيخ') + '</h4><ul>';
+    for (const f of sh.facts) {
+      body += '<li><span>' + esc(f[0]) + '</span> ' + (f[2]
+        ? '<a class="bsrc" href="' + esc(f[2]) + '" target="_blank" rel="noopener">' + esc(f[1]) + '</a>'
+        : '<b>' + esc(f[1]) + '</b>') + '</li>';
+    }
+    body += '</ul></div>\n';
+  }
   body += '  <div class="links">'
     + (sh.ch ? '<a class="btn primary" href="' + esc(sh.ch) + '" target="_blank" rel="noopener">' + YT_SVG + ' القناة الرسمية</a>' : '')
     + '<a class="btn" href="/#/sheikh/' + encodeURIComponent(sh.id) + '">صفحة الشيخ التفاعلية</a>'
@@ -432,7 +446,7 @@ function sheikhPage(sh) {
     + '</div>\n';
   body += '</section>\n';
 
-  body += '<h3 class="sec">السلاسل والدروس (' + num(sh._series.length) + ')</h3>\n';
+  if (sh.kind !== 'alim') body += '<h3 class="sec">السلاسل والدروس (' + num(sh._series.length) + ')</h3>\n';
   for (const g of Object.keys(sh.groups || {})) {
     const list = sh._series.filter(s => s.g === g);
     if (!list.length) continue;
@@ -569,24 +583,30 @@ function sectionPage(sec) {
   const url = SITE + '/section/' + sec.id + '/';
   const st = sectionStats(sec.id);
   const title = 'موسوعة الشيوخ — قسم ' + sec.name;
-  const desc = 'قسم ' + sec.name + ' في موسوعة الشيوخ: ' + sec.desc + '. '
-    + num(st.sheikhs.length) + ' شيخًا و' + num(st.series) + ' سلسلة و' + num(st.eps) + ' حلقة من القنوات الرسمية، مجانًا وبلا إعلانات.';
+  const onlyAlim = st.series === 0;
+  const desc = onlyAlim
+    ? 'قسم ' + sec.name + ' في موسوعة الشيوخ: ' + sec.desc + '. ' + num(st.sheikhs.length)
+      + ' عالمًا موثقًا ببطاقات فيها التخصص والبلد والزمن وأهم الأعمال ومصادرها، مجانًا وبلا إعلانات.'
+    : 'قسم ' + sec.name + ' في موسوعة الشيوخ: ' + sec.desc + '. '
+      + num(st.sheikhs.length) + ' شيخًا و' + num(st.series) + ' سلسلة و' + num(st.eps) + ' حلقة من القنوات الرسمية، مجانًا وبلا إعلانات.';
   let body = '<div class="crumbbar"><a class="crumb" href="/sections/">→ كل الأقسام</a><a class="crumb" href="/sheikh/">كل الشيوخ</a></div>\n';
   body += '<h3 class="sec">' + esc(sec.name) + '</h3>\n';
   body += '<p class="secsum">' + esc(sec.desc) + '</p>\n';
   body += '<div class="shstats">'
-    + '<div class="cs"><b>' + num(st.sheikhs.length) + '</b><span>شيخ</span></div>'
-    + '<div class="cs"><b>' + num(st.series) + '</b><span>سلسلة</span></div>'
-    + '<div class="cs"><b>' + num(st.eps) + '</b><span>حلقة</span></div>'
+    + '<div class="cs"><b>' + num(st.sheikhs.length) + '</b><span>' + (onlyAlim ? 'عالم' : 'شيخ') + '</span></div>'
+    + (onlyAlim ? '' : '<div class="cs"><b>' + num(st.series) + '</b><span>سلسلة</span></div>'
+      + '<div class="cs"><b>' + num(st.eps) + '</b><span>حلقة</span></div>')
     + '</div>\n';
-  body += '<h3 class="sec">شيوخ القسم</h3>\n<div class="grid">\n';
+  body += '<h3 class="sec">' + (onlyAlim ? 'علماء القسم' : 'شيوخ القسم') + '</h3>\n<div class="grid">\n';
   for (const sh of st.sheikhs) body += sheikhCard(sh) + '\n';
   body += '</div>\n';
-  body += '<h3 class="sec">سلاسل القسم (' + num(st.series) + ')</h3>\n';
-  for (const sh of st.sheikhs) {
-    body += '<div class="group"><h4><a href="/sheikh/' + sh.id + '/">' + esc(sh.name) + '</a> <span class="n">(' + num(sh._series.length) + ')</span></h4>\n<div class="rows">\n';
-    for (const s of sh._series) body += seriesRow(s) + '\n';
-    body += '</div></div>\n';
+  if (!onlyAlim) {
+    body += '<h3 class="sec">سلاسل القسم (' + num(st.series) + ')</h3>\n';
+    for (const sh of st.sheikhs) {
+      body += '<div class="group"><h4><a href="/sheikh/' + sh.id + '/">' + esc(sh.name) + '</a> <span class="n">(' + num(sh._series.length) + ')</span></h4>\n<div class="rows">\n';
+      for (const s of sh._series) body += seriesRow(s) + '\n';
+      body += '</div></div>\n';
+    }
   }
   const bks = booksFor(sec.id);
   if (bks.length) {

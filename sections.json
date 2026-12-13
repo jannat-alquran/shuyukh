@@ -54,6 +54,26 @@
    "id": "sira",
    "name": "السيرة والدعوة",
    "desc": "السيرة النبوية والتاريخ الإسلامي والدعوة والخطابة"
+  },
+  {
+   "id": "ifriqiya",
+   "name": "علماء إفريقيا",
+   "desc": "علماء غرب إفريقيا والسودان الغربي وتمبكتو والمغرب الإسلامي"
+  },
+  {
+   "id": "asia",
+   "name": "علماء آسيا والهند",
+   "desc": "علماء شبه القارة الهندية وآسيا الوسطى وخراسان"
+  },
+  {
+   "id": "andalus",
+   "name": "الأندلس والمغرب",
+   "desc": "علماء الأندلس والمغرب الأقصى"
+  },
+  {
+   "id": "alimat",
+   "name": "العالمات",
+   "desc": "الفقيهات والمحدثات والعالمات من الصحابيات إلى المتأخرات"
   }
  ],
  "sheikhs": {
@@ -477,6 +497,306 @@
   "ojairi": [
    "shabab",
    "aqeedah"
+  ],
+  "tabari": [
+   "tafsir"
+  ],
+  "qurtubi": [
+   "tafsir"
+  ],
+  "ibnkathir": [
+   "tafsir"
+  ],
+  "baghawi": [
+   "tafsir"
+  ],
+  "baydawi": [
+   "tafsir"
+  ],
+  "ibnjawzi": [
+   "tafsir"
+  ],
+  "razi": [
+   "tafsir"
+  ],
+  "nasafi": [
+   "tafsir"
+  ],
+  "abusuud": [
+   "tafsir"
+  ],
+  "shawkani": [
+   "tafsir"
+  ],
+  "muslim": [
+   "hadith"
+  ],
+  "tirmidhi": [
+   "hadith"
+  ],
+  "abudawud": [
+   "hadith"
+  ],
+  "nasai": [
+   "hadith"
+  ],
+  "ibnmajah": [
+   "hadith"
+  ],
+  "darimi": [
+   "hadith"
+  ],
+  "ibnhuban": [
+   "hadith"
+  ],
+  "hakim": [
+   "hadith"
+  ],
+  "bayhaqi": [
+   "hadith"
+  ],
+  "nawawi": [
+   "hadith"
+  ],
+  "ibnjazari": [
+   "qiraat"
+  ],
+  "shatibi_qari": [
+   "qiraat"
+  ],
+  "dani": [
+   "qiraat"
+  ],
+  "ibnkathir_makki": [
+   "qiraat"
+  ],
+  "nafi": [
+   "qiraat"
+  ],
+  "warsh": [
+   "qiraat"
+  ],
+  "qalun": [
+   "qiraat"
+  ],
+  "hafs": [
+   "qiraat"
+  ],
+  "asim": [
+   "qiraat"
+  ],
+  "hamza_zayyat": [
+   "qiraat"
+  ],
+  "sibawayh": [
+   "lugha"
+  ],
+  "khalil": [
+   "lugha"
+  ],
+  "ibnjinni": [
+   "lugha"
+  ],
+  "askari": [
+   "lugha"
+  ],
+  "zamakhshari": [
+   "lugha"
+  ],
+  "zarkashi": [
+   "lugha"
+  ],
+  "suyuti": [
+   "lugha"
+  ],
+  "ibnhisham": [
+   "lugha"
+  ],
+  "abuhayyan": [
+   "lugha"
+  ],
+  "ibnmalik": [
+   "lugha"
+  ],
+  "layth": [
+   "fiqh"
+  ],
+  "awzai": [
+   "fiqh"
+  ],
+  "ibnhazm": [
+   "fiqh"
+  ],
+  "ghazali": [
+   "fiqh"
+  ],
+  "ibnrushd": [
+   "fiqh"
+  ],
+  "ibnabdulbarr": [
+   "fiqh"
+  ],
+  "qarafi": [
+   "fiqh"
+  ],
+  "shatibi_faqih": [
+   "fiqh"
+  ],
+  "ibnqayyim": [
+   "fiqh"
+  ],
+  "izz": [
+   "fiqh"
+  ],
+  "fodio": [
+   "ifriqiya"
+  ],
+  "ahmadbaba": [
+   "ifriqiya"
+  ],
+  "laqani": [
+   "ifriqiya"
+  ],
+  "ibndaqiq": [
+   "ifriqiya"
+  ],
+  "sanusi": [
+   "ifriqiya"
+  ],
+  "ibnata": [
+   "ifriqiya"
+  ],
+  "zarruq": [
+   "ifriqiya"
+  ],
+  "nasiri": [
+   "ifriqiya"
+  ],
+  "ibnabdis": [
+   "ifriqiya"
+  ],
+  "khidr": [
+   "ifriqiya"
+  ],
+  "ibnashur": [
+   "ifriqiya"
+  ],
+  "kharshi": [
+   "ifriqiya"
+  ],
+  "dardir": [
+   "ifriqiya"
+  ],
+  "walyullah": [
+   "asia"
+  ],
+  "abdulhaq": [
+   "asia"
+  ],
+  "qari": [
+   "asia"
+  ],
+  "thanawi": [
+   "asia"
+  ],
+  "farahi": [
+   "asia"
+  ],
+  "kashmiri": [
+   "asia"
+  ],
+  "shafi": [
+   "asia"
+  ],
+  "hamidullah": [
+   "asia"
+  ],
+  "nadwi": [
+   "asia"
+  ],
+  "taqi": [
+   "asia"
+  ],
+  "mubarakfuri": [
+   "asia"
+  ],
+  "sirhindi": [
+   "asia"
+  ],
+  "lakhnawi": [
+   "asia"
+  ],
+  "ibnatia": [
+   "andalus"
+  ],
+  "iyad": [
+   "andalus"
+  ],
+  "ibnarabi_b": [
+   "andalus"
+  ],
+  "ibnsida": [
+   "andalus"
+  ],
+  "ibnabdrabbih": [
+   "andalus"
+  ],
+  "ibnmada": [
+   "andalus"
+  ],
+  "khatib": [
+   "andalus"
+  ],
+  "battuta": [
+   "andalus"
+  ],
+  "thaalibi": [
+   "andalus"
+  ],
+  "yusi": [
+   "andalus"
+  ],
+  "maqqari": [
+   "andalus"
+  ],
+  "ibnashir": [
+   "andalus"
+  ],
+  "aisha": [
+   "alimat"
+  ],
+  "ummsalama": [
+   "alimat"
+  ],
+  "asma": [
+   "alimat"
+  ],
+  "ummdarda": [
+   "alimat"
+  ],
+  "nafisa": [
+   "alimat"
+  ],
+  "fihriyya": [
+   "alimat"
+  ],
+  "karima_marwaziyya": [
+   "alimat"
+  ],
+  "shuhda": [
+   "alimat"
+  ],
+  "zaynab_kamal": [
+   "alimat"
+  ],
+  "bauniyya": [
+   "alimat"
+  ],
+  "hafsa_sirin": [
+   "alimat"
+  ],
+  "amra": [
+   "alimat"
   ]
  }
 }
