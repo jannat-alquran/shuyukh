@@ -242,4 +242,3 @@ a.ep{text-decoration:none}
 a.ep:hover{background:var(--card2)}
 .plist .row .t small{display:block}
 .crumbbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
-footer .footlinks a[href="/sheikh/"]{font-weight:800}
