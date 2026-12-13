@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jannat-alquran.github.io/shuyukh/sitemap.xml
+Sitemap: https://shuyukh.pages.dev/sitemap.xml
