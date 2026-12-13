@@ -1099,7 +1099,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
   var CAPI = "https://shuyukh-forms.samisaleh875.workers.dev/api/counter";
   function paintCount(id, n){ var el=document.getElementById(id); if(el && typeof n==="number"){ el.textContent=n.toLocaleString("en-US"); } }
   function paintAll(d){ if(!d) return; paintCount("c-visits-v2", d.total||0); paintCount("c-installs", d.dl||0); }
-  function paintDl(){ fetch(CAPI + "/dl", {cache:"no-store"}).then(function(r){return r.json();}).then(function(d){ if(d && typeof d.total==="number") paintCount("c-installs", d.total); }).catch(function(){}); }
+  function paintDl(){ fetch("https://shuyukh-forms.samisaleh875.workers.dev/api/dlc", {cache:"no-store"}).then(function(r){return r.json();}).then(function(d){ if(d && typeof d.total==="number") paintCount("c-installs", d.total); }).catch(function(){}); }
   function counters(){
     var qs = new URLSearchParams(location.search);
     var owner = false, test = false;

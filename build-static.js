@@ -308,7 +308,7 @@ function countersScript() {
   return '<script>(function(){fetch("' + WORKER + '/api/counter",{cache:"no-store"}).then(function(r){return r.json();})'
     + '.then(function(d){var v=document.getElementById("c-visits-v2");if(v&&d&&typeof d.total==="number")v.textContent=d.total;})'
     + '.catch(function(){});'
-    + 'fetch("' + WORKER + '/api/dl",{cache:"no-store"}).then(function(r){return r.json();})'
+    + 'fetch("' + WORKER + '/api/dlc",{cache:"no-store"}).then(function(r){return r.json();})'
     + '.then(function(d){var i=document.getElementById("c-installs");if(i&&d&&typeof d.total==="number")i.textContent=d.total;})'
     + '.catch(function(){});})();</script>\n';
 }

@@ -133,7 +133,13 @@ export default {
       return Response.redirect('https://shuyukh.pages.dev/app/shuyukh.apk', 302);
     }
 
-    if (u.pathname === '/api/counter' || u.pathname === '/api/counter/hit' || u.pathname === '/api/dl') {
+    if (u.pathname === '/api/dlc') {
+      const doStub = env.INBOX.get(env.INBOX.idFromName('main'));
+      const r = await doStub.fetch('https://do/dl');
+      return Response.json(await r.json(), { headers: Object.assign({}, cors, { 'Cache-Control': 'no-store' }) });
+    }
+
+    if (u.pathname === '/api/counter' || u.pathname === '/api/counter/hit') {
       const path = u.pathname === '/api/counter/hit' ? '/hit' : '/n';
       const doStub = env.INBOX.get(env.INBOX.idFromName('main'));
       const r = await doStub.fetch('https://do' + path);
