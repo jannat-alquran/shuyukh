@@ -433,6 +433,24 @@ for (const sh of SHEIKHS) {
 }
 writePage('sheikh', sheikhIndexPage());
 
+/* ---------------- صفحة 404 ---------------- */
+function notFoundPage() {
+  const body = '<div class="empty" style="margin-top:28px">'
+    + '<b>مفيش صفحة بالعنوان ده</b>'
+    + 'يمكن الرابط قديم أو فيه غلطة إملائية. جرّب من هنا:'
+    + '<div class="links" style="justify-content:center;margin-top:16px">'
+    + '<a class="btn primary" href="/">الرئيسية</a>'
+    + '<a class="btn" href="/sheikh/">كل الشيوخ</a>'
+    + '</div></div>';
+  return shell({
+    title: 'الصفحة غير موجودة | الخطب والدروس',
+    desc: 'الصفحة المطلوبة غير موجودة. تصفّح كل الشيوخ والسلاسل في موسوعة الخطب والدروس.',
+    canonical: SITE + '/404.html',
+    body, ld: [], active: ''
+  }).replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">');
+}
+fs.writeFileSync(path.join(ROOT, '404.html'), notFoundPage());
+
 /* ---------------- sitemap + robots + تحويلات ---------------- */
 const urls = [];
 urls.push({ loc: SITE + '/', pri: '1.0', cf: 'weekly' });
