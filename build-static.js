@@ -45,7 +45,8 @@ const pl = n => plural(n, 'حلقة واحدة', 'حلقتان', 'حلقات', '
 const sl = n => plural(n, 'سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة');
 
 /* ---------- تنظيف عناوين الحلقات من بقايا يوتيوب ---------- */
-const HONORIFIC = /^(الشيخ|الشيخان|الدكتور|الدكتورة|د|أ|أ\.|د\.|أ\.د|أ\.د\.|فضيلة|العلامة|الإمام|المهندس|الحاج|الأستاذ|استاذ)$/;
+const HONORIFIC_WORDS = ['الشيخ','الشيخان','الدكتور','الدكتورة','د','أ','أ.','د.','أ.د','أ.د.','فضيلة','العلامة','الإمام','المهندس','الحاج','الأستاذ','استاذ'];
+let HONORIFIC = null;   // يُبنى بعد تعريف normWords
 function normWords(s) {
   return String(s || '')
     .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')   // تشكيل وتطويل
@@ -54,8 +55,13 @@ function normWords(s) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+function honorificSet() {
+  if (!HONORIFIC) HONORIFIC = new Set(HONORIFIC_WORDS.map(w => normWords(w)).filter(Boolean));
+  return HONORIFIC;
+}
+function isHonorific(w) { return honorificSet().has(w); }
 function nameWords(name) {
-  return new Set(normWords(name).split(' ').filter(w => w && !HONORIFIC.test(w)));
+  return new Set(normWords(name).split(' ').filter(w => w && !isHonorific(w)));
 }
 function cleanTitle(title, sheikhName) {
   const raw = String(title == null ? '' : title).trim();
@@ -66,7 +72,7 @@ function cleanTitle(title, sheikhName) {
   for (const p of parts) {
     const noHash = p.replace(/#[^\s#|]*/g, ' ').replace(/\s+/g, ' ').trim();
     if (!noHash) continue;                                   // مقطع هاشتاجات فقط
-    const words = normWords(noHash).split(' ').filter(Boolean).filter(w => !HONORIFIC.test(w));
+    const words = normWords(noHash).split(' ').filter(Boolean).filter(w => !isHonorific(w));
     if (!words.length) continue;                                              // ألقاب/علامات فقط
     if (nset.size && words.every(w => nset.has(w))) continue;                 // اسم الشيخ فقط
     kept.push(noHash);
