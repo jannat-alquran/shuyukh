@@ -1,5 +1,5 @@
 /* jsonFirst: data files go network-first */
-const CACHE = "shuyukh-v4";
+const CACHE = "shuyukh-v5";
 const ASSETS = ["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -15,8 +15,10 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put("./index.html", copy)).catch(() => {});
+        if (url.pathname === "/" || url.pathname.endsWith("/index.html")) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put("./index.html", copy)).catch(() => {});
+        }
         return res;
       }).catch(() => caches.match("./index.html"))
     );
