@@ -80,13 +80,15 @@ export class Inbox {
       this.sql.exec("CREATE TABLE IF NOT EXISTS counters(name TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)");
     }
     if (u.pathname === '/hit') {
-      this.sql.exec("INSERT INTO counters(name,n) VALUES('visits',1) ON CONFLICT(name) DO UPDATE SET n = n + 1");
-      const r = this.sql.exec("SELECT n FROM counters WHERE name='visits'").one();
-      return Response.json({ ok: true, total: r ? r.n : 0 });
+      const rows = [...this.sql.exec("SELECT n FROM counters WHERE name='visits'")];
+      if (rows.length) this.sql.exec("UPDATE counters SET n = n + 1 WHERE name='visits'");
+      else this.sql.exec("INSERT INTO counters(name,n) VALUES('visits',1)");
+      const r2 = [...this.sql.exec("SELECT n FROM counters WHERE name='visits'")];
+      return Response.json({ ok: true, total: r2.length ? r2[0].n : 0 });
     }
     if (u.pathname === '/n') {
-      const r = this.sql.exec("SELECT n FROM counters WHERE name='visits'").one();
-      return Response.json({ ok: true, total: r ? r.n : 0 });
+      const rows = [...this.sql.exec("SELECT n FROM counters WHERE name='visits'")];
+      return Response.json({ ok: true, total: rows.length ? rows[0].n : 0 });
     }
     if (u.pathname === '/del') {
       const id = parseInt(u.searchParams.get('id') || '', 10);
@@ -116,7 +118,8 @@ export default {
 
     if (u.pathname === '/api/counter' || u.pathname === '/api/counter/hit') {
       const path = u.pathname === '/api/counter/hit' ? '/hit' : '/n';
-      const r = await stub.fetch('https://do' + path);
+      const doStub = env.INBOX.get(env.INBOX.idFromName('main'));
+      const r = await doStub.fetch('https://do' + path);
       const out = await r.json();
       return Response.json(out, { headers: Object.assign({}, cors, { 'Cache-Control': 'no-store' }) });
     }

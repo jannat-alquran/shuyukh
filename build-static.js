@@ -296,6 +296,7 @@ function headerHtml(active) {
 function footerHtml() {
   return '<footer>\n'
     + '  <a class="appdl" href="/#/app"><svg viewBox="0 0 24 24"><path d="M12 3v10.5l3.5-3.5 1.4 1.4L12 16.3l-4.9-4.9 1.4-1.4L12 13.5V3zM5 19h14v2H5z"/></svg> تحميل التطبيق</a>\n'
+    + '  <div class="counters"><span>👁 <b id="c-visits-v2">—</b> <span>زائر</span></span></div>\n'
     + '  <div class="footlinks"><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener">كل روابطي</a><a href="https://jannat-alquran.github.io/privacy.html">سياسة الخصوصية</a><a href="https://jannat-alquran.github.io/terms.html">الشروط والأحكام</a><a href="https://jannat-alquran.github.io/contact.html">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>\n'
     + '  <div class="footnote">موسوعة الشيوخ — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>\n'
     + '  <div class="footnote" id="foot-rights">المحتوى من القنوات الرسمية على يوتيوب والحقوق لأصحابها، والموقع مجاني وبلا إعلانات.</div>\n'
@@ -303,6 +304,11 @@ function footerHtml() {
     + '</footer>\n';
 }
 
+function countersScript() {
+  return '<script>(function(){fetch("' + WORKER + '/api/counter",{cache:"no-store"}).then(function(r){return r.json();})'
+    + '.then(function(d){var v=document.getElementById("c-visits-v2");if(v&&d&&typeof d.total==="number")v.textContent=d.total;})'
+    + '.catch(function(){});})();</script>\n';
+}
 function shell(opts) {
   const ld = (opts.ld || []).filter(Boolean)
     .map(o => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>').join('\n');
@@ -337,6 +343,7 @@ function shell(opts) {
     + '</main>\n'
     + footerHtml()
     + '<script defer src="/sami-a11y.js?v=2.3"></script>\n'
+    + countersScript()
     + '</body>\n</html>\n';
 }
 
