@@ -159,6 +159,21 @@ function cleanDataFiles() {
 }
 cleanDataFiles();
 
+/* ---------- كتب مرجعية ---------- */
+const BOOKS_PATH = path.join(ROOT, 'books.json');
+const BOOKS = fs.existsSync(BOOKS_PATH) ? (JSON.parse(fs.readFileSync(BOOKS_PATH, 'utf8')).items || []) : [];
+function booksFor(sectionId) { return BOOKS.filter(b => (b.sections || []).indexOf(sectionId) > -1); }
+
+/* ---------- فحص سلامة سكربتات index.html قبل النشر ---------- */
+(function checkInlineScripts() {
+  const blocks = [...indexHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  let bad = 0;
+  blocks.forEach((code, i) => {
+    try { new Function(code); } catch (e) { bad++; console.log('خطأ في سكربت index.html #' + i + ': ' + e.message); }
+  });
+  if (!bad) console.log('سكربتات index.html سليمة (' + blocks.length + ')');
+})();
+
 /* ---------------- الأقسام ---------------- */
 const SEC_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'sections.json'), 'utf8'));
 const SECS = SEC_DATA.sections;
@@ -171,6 +186,29 @@ function secChipsHtml(sid) {
   if (!ids.length) return '';
   return '<div class="secrow">' + ids.map(id =>
     '<a class="secchip" href="/section/' + id + '/">' + esc(SEC_BY_ID[id].name) + '</a>').join('') + '</div>';
+}
+
+/* ---------------- صفحة كتب مرجعية ---------------- */
+function booksPage() {
+  const url = SITE + '/books/';
+  const title = 'موسوعة الشيوخ — كتب مرجعية';
+  const desc = 'كتب مرجعية في التفسير والسيرة والفقه وعلوم القرآن، بلينك صفحة الناشر مباشرةً — الموقع مفيش فيه أي ملف مرفوع.';
+  let body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a><a class="crumb" href="/sections/">الأقسام</a></div>\n';
+  body += '<h3 class="sec">كتب مرجعية (' + num(BOOKS.length) + ')</h3>\n';
+  body += '<p class="secsum">' + esc('الكتب هنا للتعريف فقط، وكل بطاقة بتوصل لصفحة الكتاب عند ناشره — مفيش أي نسخة مرفوعة على الموقع.') + '</p>\n';
+  body += '<div class="grid">\n';
+  for (const b of BOOKS) {
+    body += '<a class="sheikh" href="' + esc(b.url) + '" target="_blank" rel="noopener">'
+      + '<div class="avatar" style="background:linear-gradient(135deg,#7c2d12,#3b0a06)">' + esc(b.title.charAt(0)) + '</div>'
+      + '<div class="info"><h4>' + esc(b.title) + '</h4>'
+      + '<div class="tag">' + esc(b.author) + ' — ' + esc(b.publisher) + '</div>'
+      + '<div class="bio">' + esc(b.bio) + '</div></div></a>\n';
+  }
+  body += '</div>\n';
+  body += '<div class="note">' + esc(RIGHTS) + '</div>\n';
+  const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url: url, inLanguage: 'ar' },
+    breadcrumbs([['الرئيسية', '/'], ['كتب مرجعية', '/books/']])];
+  return shell({ title, desc, canonical: url, body, ld, active: '' });
 }
 
 /* ---------------- آخر الإضافات ---------------- */
@@ -535,6 +573,15 @@ function sectionPage(sec) {
     for (const s of sh._series) body += seriesRow(s) + '\n';
     body += '</div></div>\n';
   }
+  const bks = booksFor(sec.id);
+  if (bks.length) {
+    body += '<h3 class="sec">كتب مرجعية في القسم</h3>\n<div class="rows">\n';
+    for (const b of bks) {
+      body += '<a class="row" href="' + esc(b.url) + '" target="_blank" rel="noopener"><div class="play">📖</div>'
+        + '<div class="t"><b>' + esc(b.title) + '</b><small>' + esc(b.author) + ' — ' + esc(b.publisher) + '</small></div></a>\n';
+    }
+    body += '</div>\n';
+  }
   body += '<div class="note">' + esc(RIGHTS) + '</div>\n';
   const ld = [{
     '@context': 'https://schema.org', '@type': 'CollectionPage',
@@ -676,6 +723,7 @@ for (const sh of SHEIKHS) {
 writePage('sheikh', sheikhIndexPage());
 writePage('sections', sectionsIndexPage());
 for (const sec of SECS) writePage('section/' + sec.id, sectionPage(sec));
+writePage('books', booksPage());
 writePage('latest', latestPage());
 writePage('suggest', formPage({
   type: 'suggest', path: '/suggest/', title: 'اقترح شيخ',
@@ -743,7 +791,7 @@ function homeBlock() {
     + '<div style="margin-bottom:6px">' + secLinks + '</div>'
     + '<h3 style="font-size:19px;margin:18px 0 8px;color:#0f766e">آخر الإضافات</h3>'
     + '<ul style="font-size:16px;margin:0;padding-inline-start:22px">' + latest + '</ul>'
-    + '<p style="font-size:16px;margin:10px 0 0"><a href="/latest/" style="color:#0f766e;font-weight:800">كل الإضافات ←</a></p>'
+    + '<p style="font-size:16px;margin:10px 0 0"><a href="/latest/" style="color:#0f766e;font-weight:800">كل الإضافات ←</a> · <a href="/books/" style="color:#0f766e;font-weight:800">كتب مرجعية ←</a></p>'
     + '<h3 style="font-size:19px;margin:18px 0 8px;color:#0f766e">شارك معنا</h3>'
     + '<p style="font-size:16px;margin:0"><a href="/suggest/" style="color:#0f766e;font-weight:800">اقترح شيخًا</a> · <a href="/report/" style="color:#0f766e;font-weight:800">بلّغ عن لينك مكسور</a></p>';
 }
@@ -765,6 +813,7 @@ SECS.forEach(sec => urls.push({ loc: SITE + '/section/' + sec.id + '/', pri: '0.
 urls.push({ loc: SITE + '/sheikh/', pri: '0.9', cf: 'weekly' });
 SHEIKHS.forEach(sh => urls.push({ loc: SITE + '/sheikh/' + sh.id + '/', pri: '0.8', cf: 'monthly' }));
 SERIES.forEach(s => urls.push({ loc: SITE + '/series/' + s.slugEnc + '/', pri: '0.6', cf: 'monthly' }));
+urls.push({ loc: SITE + '/books/', pri: '0.5', cf: 'monthly' });
 urls.push({ loc: SITE + '/latest/', pri: '0.5', cf: 'daily' });
 urls.push({ loc: SITE + '/suggest/', pri: '0.3', cf: 'yearly' });
 urls.push({ loc: SITE + '/report/', pri: '0.3', cf: 'yearly' });
