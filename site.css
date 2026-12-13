@@ -117,6 +117,26 @@ footer a{color:var(--teal);font-weight:800}
 .footlinks a::before{content:"";width:17px;height:17px;flex:0 0 17px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/><path d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/></svg>") no-repeat center/17px}@media(max-width:520px){.footlinks{gap:8px}.footlinks a{padding:9px 14px;font-size:.82rem;min-height:42px}}
 .footlinks a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.8rem;font-weight:700;color:var(--txt)}
 .crumb{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:800;color:var(--teal);margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.secrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.secchip{font-size:.72rem;font-weight:800;color:var(--teal);background:rgba(13,148,136,.10);border:1px solid var(--line);border-radius:999px;padding:3px 9px;text-decoration:none}
+.secchip:hover{border-color:var(--teal2)}
+.fform{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:16px 0}
+.fform .row2{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fform label{font-size:.86rem;font-weight:800;color:var(--mut)}
+.fform input,.fform textarea,.fform select{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--txt);font-family:inherit;font-size:.95rem;font-weight:600;outline:none}
+.fform input:focus,.fform textarea:focus{border-color:var(--teal2);box-shadow:0 0 0 4px rgba(13,148,136,.12)}
+.fform textarea{min-height:130px;resize:vertical;line-height:1.8}
+.fform .hint{font-size:.76rem;color:var(--mut);font-weight:600}
+.fform button{border:0;border-radius:12px;padding:13px 22px;background:var(--teal);color:#fff;font-weight:900;font-size:.95rem;min-height:48px}
+.fform button:disabled{opacity:.6}
+.fform .hp{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;overflow:hidden}
+.formmsg{margin-top:12px;border-radius:12px;padding:12px 14px;font-weight:800;font-size:.9rem;display:none}
+.formmsg.ok{display:block;background:rgba(13,148,136,.10);border:1px solid var(--teal2);color:var(--teal)}
+.formmsg.err{display:block;background:rgba(224,70,63,.08);border:1px solid #e0463f;color:#b3261e}
+.inboxitem{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.inboxitem .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;font-weight:800;color:var(--mut);margin-bottom:6px}
+.inboxitem .b{font-size:.95rem;font-weight:600;white-space:pre-wrap;line-height:1.85}
+.inboxitem .u{font-size:.8rem;color:var(--teal);font-weight:700;word-break:break-all;margin-top:6px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--txt);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:.85rem;font-weight:800;opacity:0;transition:.25s;z-index:200;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .langmenu{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}
@@ -240,5 +260,6 @@ a.row{text-decoration:none}
 .sheikhhead .lat{font-size:.8rem}
 a.ep{text-decoration:none}
 a.ep:hover{background:var(--card2)}
-.plist .row .t small{display:block}
 .crumbbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+a.sheikh{text-decoration:none}
+.secsum{font-size:.9rem;font-weight:700;color:var(--mut);margin:0 0 6px}

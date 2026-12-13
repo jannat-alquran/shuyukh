@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بلّغ عن لينك مكسور | الخطب والدروس</title>
+<meta name="description" content="لو لقيت لينك مش شغال أو حلقة مش موجودة، اكتبلنا الرابط والمشكلة وهنصلّحها.">
+<link rel="canonical" href="https://shuyukh.pages.dev/report/">
+<meta name="theme-color" content="#0f766e">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="جنة القرءان">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="بلّغ عن لينك مكسور | الخطب والدروس">
+<meta property="og:description" content="لو لقيت لينك مش شغال أو حلقة مش موجودة، اكتبلنا الرابط والمشكلة وهنصلّحها.">
+<meta property="og:url" content="https://shuyukh.pages.dev/report/">
+<meta property="og:image" content="https://shuyukh.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="بلّغ عن لينك مكسور | الخطب والدروس">
+<meta name="twitter:description" content="لو لقيت لينك مش شغال أو حلقة مش موجودة، اكتبلنا الرابط والمشكلة وهنصلّحها.">
+<meta name="twitter:image" content="https://shuyukh.pages.dev/og.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="stylesheet" href="/site.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-in">
+      <a href="/" class="logo" aria-label="الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 15.2A9 9 0 1 1 8.8 3.5a7.2 7.2 0 0 0 11.7 11.7z" fill="#fff" stroke="none"/><circle cx="17.6" cy="7.4" r="1.3" fill="#ffd166" stroke="none"/></svg></a>
+      <a class="brand" href="/" aria-label="الرئيسية"><h1>الخطب والدروس</h1><p>خطب ودروس وسلاسل من القنوات الرسمية</p></a>
+    </div>
+    <nav class="navrow"><a href="/">الرئيسية</a><a href="/sections/">الأقسام</a><a href="/#/sheikhs">الشيوخ</a><a href="/#/lessons">الدروس</a><a href="/#/texts">المتون</a><a href="/#/tools">أدوات</a></nav>
+  </div>
+</header>
+<main class="wrap staticwrap">
+<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a></div>
+<h3 class="sec">بلّغ عن لينك مكسور</h3>
+<p class="secsum">لو لقيت لينك مش شغال أو حلقة مش موجودة، اكتبلنا الرابط والمشكلة وهنصلّحها.</p>
+<form class="fform" id="theform" novalidate>
+  <div class="row2"><label for="surl">الرابط اللي فيه مشكلة</label>
+<input id="surl" name="surl" type="text" required placeholder="https://shuyukh.pages.dev/series/…"></div>
+  <div class="row2"><label for="sname">اسمك (اختياري)</label>
+<input id="sname" name="sname" type="text" placeholder=""></div>
+  <div class="row2"><label for="smsg">إيه المشكلة؟</label>
+<textarea id="smsg" name="smsg" required placeholder="مثال: اللينك بيرجع صفحة مش موجودة / الحلقة اتمسحت من القناة"></textarea></div>
+  <div class="row2"><label for="scontact">وسيلة تواصل (اختياري)</label>
+<input id="scontact" name="scontact" type="text" placeholder=""></div>
+  <div class="hp"><label for="shp">اتركه فاضي</label><input id="shp" name="shp" type="text" tabindex="-1" autocomplete="off"></div>
+  <button id="sendbtn" type="submit">ابعت البلاغ</button>
+  <div class="formmsg" id="formmsg" role="status" aria-live="polite"></div>
+  <noscript><p class="hint" style="margin-top:10px">الفورم محتاج جافاسكريبت. تقدر كمان تبعت على samisaleh875@gmail.com</p></noscript>
+</form>
+<div class="note">الموسوعة لا تستضيف ولا تعيد رفع أي مادة مرئية أو مسموعة. كل المشغلات تعرض المحتوى مباشرة من القنوات الرسمية لأصحابه على يوتيوب، والحقوق تعود لهم. الموسوعة مجانية وبلا إعلانات.</div>
+<script>(function(){var W="https://shuyukh-forms.samisaleh875.workers.dev/api/submit";var f=document.getElementById("theform"),m=document.getElementById("formmsg"),b=document.getElementById("sendbtn");if(!f)return;f.addEventListener("submit",function(ev){ev.preventDefault();var g=function(n){var el=f.elements[n];return el?el.value:"";};var d={type:"report",name:g("sname"),url:g("surl"),message:g("smsg"),contact:g("scontact"),hp:g("shp")};b.disabled=true;m.className="formmsg";m.textContent="";fetch(W,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j||{}};});}).then(function(x){if(x.j.ok){f.reset();m.className="formmsg ok";m.textContent="وصلنا البلاغ، شكرًا لك. هنراجع اللينك ونصلّحه.";}else{m.className="formmsg err";m.textContent=(x.j.error==="message")?"الرسالة قصيرة جدًا — اكتب سطرين للتوضيح.":"ماحصلش إرسال، جرّب تاني بعد شوية.";}}).catch(function(){m.className="formmsg err";m.textContent="ماحصلش إرسال — اتأكد من الاتصال وجرّب تاني.";}).then(function(){b.disabled=false;});});})();</script>
+
+</main>
+<footer>
+  <div class="footlinks"><a href="/sections/">الأقسام</a><a href="/latest/">آخر الإضافات</a><a href="/suggest/">اقترح شيخ</a><a href="/report/">بلّغ عن لينك مكسور</a><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener">كل روابطي</a><a href="https://jannat-alquran.github.io/privacy.html">سياسة الخصوصية</a><a href="https://jannat-alquran.github.io/terms.html">الشروط والأحكام</a><a href="https://jannat-alquran.github.io/contact.html">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>
+  <div>© 2026 سامي صالح — جميع الحقوق محفوظة</div>
+  <div class="footnote">الخطب والدروس — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>
+  <div class="footnote" id="foot-rights">المحتوى من القنوات الرسمية على يوتيوب والحقوق لأصحابها، والموقع مجاني وبلا إعلانات.</div>
+</footer>
+<script defer src="/sami-a11y.js?v=2.3"></script>
+</body>
+</html>

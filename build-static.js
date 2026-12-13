@@ -2,14 +2,17 @@
 /*
  * مولد الصفحات الثابتة لموسوعة «الخطب والدروس» (shuyukh.pages.dev)
  * ---------------------------------------------------------------
- * يقرأ: sheikhs-data.js  +  MANIFEST من index.html  +  ملفات e*.json
+ * يقرأ: sheikhs-data.js + sections.json + MANIFEST من index.html + ملفات e*.json
  * ينتج:
- *   /site.css                        نسخة من ستايل الموقع نفسه للصفحات الثابتة
- *   /sheikh/index.html               فهرس كل الشيوخ
- *   /sheikh/<id>/index.html          صفحة ثابتة لكل شيخ
- *   /series/<عنوان-عربي>/index.html  صفحة ثابتة لكل سلسلة بقائمة الحلقات
- *   /sitemap.xml                     كل الروابط
- *   /_redirects                      تحويل روابط السلاسل القديمة (المبنية على معرّف القائمة)
+ *   /site.css                        ستايل الموقع نفسه للصفحات الثابتة
+ *   /sheikh/ و /sheikh/<id>/          فهرس الشيوخ + صفحة لكل شيخ
+ *   /series/<عنوان-عربي>/             صفحة لكل سلسلة بقائمة الحلقات
+ *   /sections/ و /section/<id>/       الأقسام العلمية
+ *   /latest/                          آخر الإضافات (additions.json)
+ *   /suggest/ و /report/              فورمات مقترح شيخ وبلاغ لينك مكسور
+ *   /sitemap.xml، /robots.txt، /_redirects
+ *   /sections-data.js                 خريطة الأقسام لموقع SPA
+ *   (اختياري) /inbox-xxxx/            صفحة قراءة الرسايل لو forms.local.json موجود
  *
  * التشغيل:  node build-static.js
  */
@@ -19,6 +22,7 @@ const path = require('path');
 
 const ROOT = __dirname;
 const SITE = 'https://shuyukh.pages.dev';
+const WORKER = 'https://shuyukh-forms.samisaleh875.workers.dev';
 const TODAY = new Date().toISOString().slice(0, 10);
 
 /* ---------------- البيانات ---------------- */
@@ -34,7 +38,6 @@ const esc = s => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const num = n => String(n);
-/* جمع عربي سليم: 1 مفرد، 2 مثنى، 3-10 جمع قلة، 11+ تمييز مفرد */
 function plural(n, one, two, few, many) {
   if (n === 1) return one;
   if (n === 2) return two;
@@ -45,11 +48,11 @@ const pl = n => plural(n, 'حلقة واحدة', 'حلقتان', 'حلقات', '
 const sl = n => plural(n, 'سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة');
 
 /* ---------- تنظيف عناوين الحلقات من بقايا يوتيوب ---------- */
-const HONORIFIC_WORDS = ['الشيخ','الشيخان','الدكتور','الدكتورة','د','أ','أ.','د.','أ.د','أ.د.','فضيلة','العلامة','الإمام','المهندس','الحاج','الأستاذ','استاذ'];
-let HONORIFIC = null;   // يُبنى بعد تعريف normWords
+const HONORIFIC_WORDS = ['الشيخ', 'الشيخان', 'الدكتور', 'الدكتورة', 'د', 'أ', 'أ.', 'د.', 'أ.د', 'أ.د.', 'فضيلة', 'العلامة', 'الإمام', 'المهندس', 'الحاج', 'الأستاذ', 'استاذ'];
+let HONORIFIC = null;
 function normWords(s) {
   return String(s || '')
-    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')   // تشكيل وتطويل
+    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
@@ -59,7 +62,7 @@ function honorificSet() {
   if (!HONORIFIC) HONORIFIC = new Set(HONORIFIC_WORDS.map(w => normWords(w)).filter(Boolean));
   return HONORIFIC;
 }
-function isHonorific(w) { return honorificSet().has(w); }
+const isHonorific = w => honorificSet().has(w);
 function nameWords(name) {
   return new Set(normWords(name).split(' ').filter(w => w && !isHonorific(w)));
 }
@@ -71,15 +74,15 @@ function cleanTitle(title, sheikhName) {
   const kept = [];
   for (const p of parts) {
     const noHash = p.replace(/#[^\s#|]*/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!noHash) continue;                                   // مقطع هاشتاجات فقط
+    if (!noHash) continue;                                     // مقطع هاشتاجات فقط
     const words = normWords(noHash).split(' ').filter(Boolean).filter(w => !isHonorific(w));
-    if (!words.length) continue;                                              // ألقاب/علامات فقط
-    if (nset.size && words.every(w => nset.has(w))) continue;                 // اسم الشيخ فقط
+    if (!words.length) continue;                               // ألقاب/علامات فقط
+    if (nset.size && words.every(w => nset.has(w))) continue;  // اسم الشيخ فقط
     kept.push(noHash);
   }
   let out = kept.join(' | ').replace(/\s*#+\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
   out = out.replace(/^[\s|]+|[\s|]+$/g, '').trim();
-  if (!out) {   // العنوان كله كان اسم الشيخ + هاشتاجات: نشيل الهاشتاجات بس
+  if (!out) {
     out = parts.map(p => p.replace(/#[^\s#|]*/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | ').trim();
   }
   return out || raw;
@@ -130,7 +133,7 @@ function episodesFor(sid) {
   return out;
 }
 
-/* ---------- تنظيف ملفات e*.json نفسها (تظهر كمان في الموقع التفاعلي) ---------- */
+/* ---------- تنظيف ملفات e*.json نفسها ---------- */
 function cleanDataFiles() {
   const files = fs.readdirSync(ROOT).filter(f => /^e\d+\.json$/.test(f));
   let changed = 0, total = 0;
@@ -156,6 +159,29 @@ function cleanDataFiles() {
 }
 cleanDataFiles();
 
+/* ---------------- الأقسام ---------------- */
+const SEC_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'sections.json'), 'utf8'));
+const SECS = SEC_DATA.sections;
+const SEC_BY_ID = {};
+SECS.forEach(s => { SEC_BY_ID[s.id] = s; });
+const SHEIKH_SECS = SEC_DATA.sheikhs;
+function secsOf(sid) { return (SHEIKH_SECS[sid] || []).filter(id => SEC_BY_ID[id]); }
+function secChipsHtml(sid) {
+  const ids = secsOf(sid);
+  if (!ids.length) return '';
+  return '<div class="secrow">' + ids.map(id =>
+    '<a class="secchip" href="/section/' + id + '/">' + esc(SEC_BY_ID[id].name) + '</a>').join('') + '</div>';
+}
+
+/* ---------------- آخر الإضافات ---------------- */
+const ADD_PATH = path.join(ROOT, 'additions.json');
+let ADDITIONS = { updated: TODAY, order: 0, series: {} };
+if (fs.existsSync(ADD_PATH)) {
+  try { ADDITIONS = JSON.parse(fs.readFileSync(ADD_PATH, 'utf8')); } catch (e) { /* ملف جديد */ }
+}
+if (!ADDITIONS.series) ADDITIONS.series = {};
+if (!ADDITIONS.order) ADDITIONS.order = 0;
+
 /* ---------------- فهرسة السلاسل ---------------- */
 const SERIES = [];
 const USED_SLUGS = new Set();
@@ -175,10 +201,15 @@ for (const sh of SHEIKHS) {
       const ep = eps[pid] || null;
       const rawEps = ep ? (ep.e || []) : [];
       const episodes = rawEps.map(e => [e[0], cleanTitle(e[1], sh.name), e[2] || '', e[3] || '']);
+      if (!ADDITIONS.series[pid]) {
+        ADDITIONS.order++;
+        ADDITIONS.series[pid] = { added: TODAY, order: ADDITIONS.order };
+      }
       const item = {
         sid: sh.id, sname: sh.name, g: g, title: title, pid: pid,
         slug: slug, slugEnc: encodeURIComponent(slug), oldSlug: oldSlugOfPid(pid),
-        epCount: episodes.length, episodes: episodes
+        epCount: episodes.length, episodes: episodes,
+        added: ADDITIONS.series[pid].added, order: ADDITIONS.series[pid].order
       };
       sh._series.push(item);
       sh._eps += item.epCount;
@@ -186,6 +217,8 @@ for (const sh of SHEIKHS) {
     }
   }
 }
+ADDITIONS.updated = TODAY;
+fs.writeFileSync(ADD_PATH, JSON.stringify(ADDITIONS));
 
 /* ---------------- ستايل الموقع نفسه ---------------- */
 const styles = [...indexHtml.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
@@ -196,8 +229,9 @@ a.row{text-decoration:none}
 .sheikhhead .lat{font-size:.8rem}
 a.ep{text-decoration:none}
 a.ep:hover{background:var(--card2)}
-.plist .row .t small{display:block}
 .crumbbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+a.sheikh{text-decoration:none}
+.secsum{font-size:.9rem;font-weight:700;color:var(--mut);margin:0 0 6px}
 `;
 fs.writeFileSync(path.join(ROOT, 'site.css'),
   styles.replace(/url\("cairo-ar\.woff2"\)/g, 'url("/cairo-ar.woff2")') + extraCss);
@@ -208,10 +242,12 @@ const PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const AUDIO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const YT_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.9-.5-5.7a3 3 0 0 0-2.1-2.1C18.6 3.7 12 3.7 12 3.7s-6.6 0-8.4.5A3 3 0 0 0 1.5 6.3C1 8.1 1 12 1 12s0 3.9.5 5.7a3 3 0 0 0 2.1 2.1c1.8.5 8.4.5 8.4.5s6.6 0 8.4-.5a3 3 0 0 0 2.1-2.1C23 15.9 23 12 23 12zM9.8 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>';
 
+const NAV = [['/', 'home', 'الرئيسية'], ['/sections/', 'sections', 'الأقسام'], ['/#/sheikhs', 'sheikhs', 'الشيوخ'],
+  ['/#/lessons', 'lessons', 'الدروس'], ['/#/texts', 'texts', 'المتون'], ['/#/tools', 'tools', 'أدوات']];
+
 function headerHtml(active) {
-  const nav = [['/', '/', 'الرئيسية'], ['/#/sheikhs', 'sheikhs', 'الشيوخ'], ['/#/lessons', 'lessons', 'الدروس'],
-    ['/#/texts', 'texts', 'المتون'], ['/#/tools', 'tools', 'أدوات']]
-    .map(([href, k, label]) => '<a href="' + href + '"' + (active === k ? ' class="on"' : '') + '>' + label + '</a>').join('');
+  const nav = NAV.map(([href, k, label]) =>
+    '<a href="' + href + '"' + (active === k ? ' class="on"' : '') + '>' + label + '</a>').join('');
   return '<header class="top">\n  <div class="wrap">\n    <div class="top-in">\n'
     + '      <a href="/" class="logo" aria-label="الرئيسية">' + LOGO_SVG + '</a>\n'
     + '      <a class="brand" href="/" aria-label="الرئيسية"><h1>الخطب والدروس</h1><p>خطب ودروس وسلاسل من القنوات الرسمية</p></a>\n'
@@ -220,9 +256,10 @@ function headerHtml(active) {
 
 function footerHtml() {
   return '<footer>\n'
-    + '  <div class="footlinks"><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener">كل روابطي</a><a href="https://jannat-alquran.github.io/privacy.html">سياسة الخصوصية</a><a href="https://jannat-alquran.github.io/terms.html">الشروط والأحكام</a><a href="https://jannat-alquran.github.io/contact.html">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>\n'
+    + '  <div class="footlinks"><a href="/sections/">الأقسام</a><a href="/latest/">آخر الإضافات</a><a href="/suggest/">اقترح شيخ</a><a href="/report/">بلّغ عن لينك مكسور</a><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener">كل روابطي</a><a href="https://jannat-alquran.github.io/privacy.html">سياسة الخصوصية</a><a href="https://jannat-alquran.github.io/terms.html">الشروط والأحكام</a><a href="https://jannat-alquran.github.io/contact.html">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>\n'
     + '  <div>© 2026 سامي صالح — جميع الحقوق محفوظة</div>\n'
     + '  <div class="footnote">الخطب والدروس — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>\n'
+    + '  <div class="footnote" id="foot-rights">المحتوى من القنوات الرسمية على يوتيوب والحقوق لأصحابها، والموقع مجاني وبلا إعلانات.</div>\n'
     + '</footer>\n';
 }
 
@@ -236,7 +273,7 @@ function shell(opts) {
     + '<meta name="description" content="' + esc(opts.desc) + '">\n'
     + '<link rel="canonical" href="' + esc(opts.canonical) + '">\n'
     + '<meta name="theme-color" content="#0f766e">\n'
-    + '<meta name="robots" content="index,follow">\n'
+    + '<meta name="robots" content="' + (opts.robots || 'index,follow') + '">\n'
     + '<meta property="og:type" content="' + (opts.ogType || 'website') + '">\n'
     + '<meta property="og:site_name" content="جنة القرءان">\n'
     + '<meta property="og:locale" content="ar_AR">\n'
@@ -273,12 +310,30 @@ function seriesRow(s) {
     + '<div class="t"><b>' + esc(s.title) + '</b><small>' + (s.epCount ? pl(s.epCount) : 'قائمة التشغيل على القناة') + '</small></div>'
     + '</a>';
 }
+function sheikhCard(sh) {
+  return '<a class="sheikh" href="/sheikh/' + sh.id + '/">' + avatarHtml(sh)
+    + '<div class="info"><h4>' + esc(sh.name) + '</h4>'
+    + (sh.tag ? '<div class="tag">' + esc(sh.tag) + '</div>' : '')
+    + secChipsHtml(sh.id)
+    + '<div class="cnt">' + sl(sh._series.length) + ' • ' + pl(sh._eps) + '</div>'
+    + (sh.bio ? '<div class="bio">' + esc(sh.bio) + '</div>' : '')
+    + '</div></a>';
+}
+function secAvatar(sec) {
+  const PALETTE = ['linear-gradient(135deg,#0f766e,#0b1520)', 'linear-gradient(135deg,#1e3a8a,#0f172a)',
+    'linear-gradient(135deg,#92400e,#451a03)', 'linear-gradient(135deg,#4c1d95,#1e1b4b)',
+    'linear-gradient(135deg,#065f46,#052e26)', 'linear-gradient(135deg,#7c2d12,#3b0a06)',
+    'linear-gradient(135deg,#155e75,#082f49)', 'linear-gradient(135deg,#3f6212,#1a2e05)',
+    'linear-gradient(135deg,#831843,#3b0716)', 'linear-gradient(135deg,#3730a3,#1e1b4b)',
+    'linear-gradient(135deg,#134e4a,#062925)'];
+  const idx = Math.max(0, SECS.findIndex(x => x.id === sec.id));
+  const letter = sec.name.replace(/^ال/, '').charAt(0);
+  return '<div class="avatar" style="background:' + PALETTE[idx % PALETTE.length] + '">' + esc(letter) + '</div>';
+}
 function breadcrumbs(items) {
   return {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-    itemListElement: items.map((it, i) => ({
-      '@type': 'ListItem', position: i + 1, name: it[0], item: SITE + it[1]
-    }))
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it[0], item: SITE + it[1] }))
   };
 }
 const RIGHTS = 'الموسوعة لا تستضيف ولا تعيد رفع أي مادة مرئية أو مسموعة. كل المشغلات تعرض المحتوى مباشرة من القنوات الرسمية لأصحابه على يوتيوب، والحقوق تعود لهم. الموسوعة مجانية وبلا إعلانات.';
@@ -290,14 +345,16 @@ function sheikhPage(sh) {
   const desc = (sh.bio || '').slice(0, 140) + (sh.bio && sh.bio.length > 140 ? '…' : '')
     + ' سلاسل وخطب ' + sh.name + ' من قناته الرسمية على يوتيوب: ' + sl(sh._series.length) + ' و' + pl(sh._eps) + '.';
 
-  let body = '<div class="crumbbar"><a class="crumb" href="/sheikh/">→ كل الشيوخ</a></div>\n';
+  let body = '<div class="crumbbar"><a class="crumb" href="/sheikh/">→ كل الشيوخ</a>'
+    + (secsOf(sh.id)[0] ? '<a class="crumb" href="/section/' + secsOf(sh.id)[0] + '/">→ ' + esc(SEC_BY_ID[secsOf(sh.id)[0]].name) + '</a>' : '')
+    + '</div>\n';
   body += '<section class="sheikhhead">\n';
   body += '  <div class="top">' + avatarHtml(sh) + '<div><h2>' + esc(sh.name) + '</h2>'
-    + (sh.tag ? '<div class="tag">' + esc(sh.tag) + '</div>' : '') + '</div></div>\n';
+    + (sh.tag ? '<div class="tag">' + esc(sh.tag) + '</div>' : '') + secChipsHtml(sh.id) + '</div></div>\n';
   body += '  <div class="shstats">'
     + '<div class="cs"><b>' + num(sh._series.length) + '</b><span>سلسلة</span></div>'
     + '<div class="cs"><b>' + num(sh._eps) + '</b><span>حلقة</span></div>'
-    + '<div class="cs"><b>' + num(Object.keys(sh.groups || {}).length) + '</b><span>قسم</span></div>'
+    + '<div class="cs"><b>' + num(Object.keys(sh.groups || {}).length) + '</b><span>مجموعة</span></div>'
     + '</div>\n';
   if (sh.bio) body += '  <div class="bio">' + esc(sh.bio) + '</div>\n';
   body += '  <div class="links">'
@@ -316,16 +373,16 @@ function sheikhPage(sh) {
     body += '</div></div>\n';
   }
 
-  body += '<div class="note">الشيخ: <b>' + esc(sh.name) + '</b>' + (sh.tag ? ' • القسم: ' + esc(sh.tag) : '')
+  body += '<div class="note">الشيخ: <b>' + esc(sh.name) + '</b>' + (sh.tag ? ' • التخصص: ' + esc(sh.tag) : '')
     + '<br>' + esc(RIGHTS) + '</div>\n';
-  body += '<div class="links"><a class="btn" href="/">→ الرئيسية</a><a class="btn" href="/sheikh/">→ كل الشيوخ</a></div>\n';
+  body += '<div class="links"><a class="btn" href="/">→ الرئيسية</a><a class="btn" href="/sheikh/">→ كل الشيوخ</a>'
+    + '<a class="btn" href="/suggest/">اقترح شيخ</a><a class="btn" href="/report/">بلّغ عن لينك مكسور</a></div>\n';
 
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Person',
     name: sh.name, alternateName: sh.name.replace(/^(الشيخ|د\.|الدكتور|فضيلة)\s*/, ''),
     description: sh.bio || '', url: url, jobTitle: sh.tag || 'داعية',
-    sameAs: sh.ch ? [sh.ch] : undefined,
-    mainEntityOfPage: url
+    sameAs: sh.ch ? [sh.ch] : undefined, mainEntityOfPage: url
   }, breadcrumbs([['الرئيسية', '/'], ['كل الشيوخ', '/sheikh/'], [sh.name, '/sheikh/' + sh.id + '/']])];
 
   return shell({ title, desc, canonical: url, body, ld, active: 'sheikhs', ogType: 'profile' });
@@ -350,9 +407,13 @@ function seriesPage(s, sh) {
     + '<a class="btn" href="/sheikh/' + sh.id + '/">كل سلاسل ' + esc(sh.name) + '</a>'
     + '</div>\n';
   body += '<div class="note">الشيخ: <b><a href="/sheikh/' + sh.id + '/">' + esc(sh.name) + '</a></b>'
-    + (s.g ? ' • القسم: ' + esc(s.g) : '') + ' • ' + pl(s.epCount) + '<br>'
+    + (s.g ? ' • المجموعة: ' + esc(s.g) : '') + ' • ' + pl(s.epCount) + '<br>'
     + (isIw ? esc('تسجيلات صوتية منشورة على إسلام ويب، والحقوق لأصحابها. الموسوعة لا تستضيف أي مادة، وهي مجانية وبلا إعلانات.')
       : esc(RIGHTS)) + '</div>\n';
+  if (secsOf(sh.id).length) {
+    body += '<div class="secsum">أقسام الشيخ: ' + secsOf(sh.id).map(id =>
+      '<a class="secchip" href="/section/' + id + '/">' + esc(SEC_BY_ID[id].name) + '</a>').join(' ') + '</div>\n';
+  }
 
   body += '<h4 class="ephead">الحلقات <span>(' + num(s.epCount) + ')</span></h4>\n';
   body += '<div class="eplist">\n';
@@ -397,22 +458,188 @@ function sheikhIndexPage() {
   const title = 'كل الشيوخ — ' + num(SHEIKHS.length) + ' شيخًا وداعية | الخطب والدروس';
   const desc = 'فهرس كل شيوخ ودعاة الموسوعة (' + num(SHEIKHS.length) + ' شيخًا): ' + num(SERIES.length)
     + ' سلسلة و' + num(SHEIKHS.reduce((a, s) => a + s._eps, 0)) + ' حلقة، تُعرض من قنواتهم الرسمية على يوتيوب، مجانية وبلا إعلانات.';
-  let body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a></div>\n';
+  let body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a><a class="crumb" href="/sections/">→ الأقسام</a></div>\n';
   body += '<h3 class="sec">كل الشيوخ (' + num(SHEIKHS.length) + ')</h3>\n';
   body += '<div class="grid">\n';
-  for (const sh of SHEIKHS) {
-    body += '<a class="sheikh" href="/sheikh/' + sh.id + '/">' + avatarHtml(sh)
-      + '<div class="info"><h4>' + esc(sh.name) + '</h4>'
-      + (sh.tag ? '<div class="tag">' + esc(sh.tag) + '</div>' : '')
-      + '<div class="cnt">' + sl(sh._series.length) + ' • ' + pl(sh._eps) + '</div>'
-      + (sh.bio ? '<div class="bio">' + esc(sh.bio) + '</div>' : '')
-      + '</div></a>\n';
-  }
+  for (const sh of SHEIKHS) body += sheikhCard(sh) + '\n';
   body += '</div>\n';
   body += '<div class="note">' + esc(RIGHTS) + '</div>\n';
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url: url, inLanguage: 'ar' },
     breadcrumbs([['الرئيسية', '/'], ['كل الشيوخ', '/sheikh/']])];
   return shell({ title, desc, canonical: url, body, ld, active: 'sheikhs' });
+}
+
+/* ---------------- الأقسام ---------------- */
+function sectionStats(id) {
+  const list = SHEIKHS.filter(sh => secsOf(sh.id).indexOf(id) > -1);
+  const series = list.reduce((a, sh) => a + sh._series.length, 0);
+  const eps = list.reduce((a, sh) => a + sh._eps, 0);
+  return { sheikhs: list, series: series, eps: eps };
+}
+function sectionsIndexPage() {
+  const url = SITE + '/sections/';
+  const title = 'أقسام الموسوعة — العقيدة والفقه والحديث والتفسير | الخطب والدروس';
+  const desc = 'أقسام موسوعة الخطب والدروس: ' + SECS.map(s => s.name).join('، ') + '. كل قسم فيه شيوخه وسلاسله من القنوات الرسمية، مجانًا وبلا إعلانات.';
+  let body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a><a class="crumb" href="/sheikh/">كل الشيوخ</a></div>\n';
+  body += '<h3 class="sec">أقسام الموسوعة (' + num(SECS.length) + ')</h3>\n';
+  body += '<div class="grid">\n';
+  for (const sec of SECS) {
+    const st = sectionStats(sec.id);
+    body += '<a class="sheikh" href="/section/' + sec.id + '/">'
+      + secAvatar(sec)
+      + '<div class="info"><h4>' + esc(sec.name) + '</h4>'
+      + '<div class="tag">' + num(st.sheikhs.length) + ' شيخًا • ' + num(st.series) + ' سلسلة</div>'
+      + '<div class="bio">' + esc(sec.desc) + '</div></div></a>\n';
+  }
+  body += '</div>\n';
+  body += '<div class="note">' + esc(RIGHTS) + '</div>\n';
+  const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url: url, inLanguage: 'ar' },
+    breadcrumbs([['الرئيسية', '/'], ['الأقسام', '/sections/']])];
+  return shell({ title, desc, canonical: url, body, ld, active: 'sections' });
+}
+function sectionPage(sec) {
+  const url = SITE + '/section/' + sec.id + '/';
+  const st = sectionStats(sec.id);
+  const title = sec.name + ' — شيوخ وسلاسل | الخطب والدروس';
+  const desc = 'قسم ' + sec.name + ' في موسوعة الخطب والدروس: ' + sec.desc + '. '
+    + num(st.sheikhs.length) + ' شيخًا و' + num(st.series) + ' سلسلة و' + num(st.eps) + ' حلقة من القنوات الرسمية، مجانًا وبلا إعلانات.';
+  let body = '<div class="crumbbar"><a class="crumb" href="/sections/">→ كل الأقسام</a><a class="crumb" href="/sheikh/">كل الشيوخ</a></div>\n';
+  body += '<h3 class="sec">' + esc(sec.name) + '</h3>\n';
+  body += '<p class="secsum">' + esc(sec.desc) + '</p>\n';
+  body += '<div class="shstats">'
+    + '<div class="cs"><b>' + num(st.sheikhs.length) + '</b><span>شيخ</span></div>'
+    + '<div class="cs"><b>' + num(st.series) + '</b><span>سلسلة</span></div>'
+    + '<div class="cs"><b>' + num(st.eps) + '</b><span>حلقة</span></div>'
+    + '</div>\n';
+  body += '<h3 class="sec">شيوخ القسم</h3>\n<div class="grid">\n';
+  for (const sh of st.sheikhs) body += sheikhCard(sh) + '\n';
+  body += '</div>\n';
+  body += '<h3 class="sec">سلاسل القسم (' + num(st.series) + ')</h3>\n';
+  for (const sh of st.sheikhs) {
+    body += '<div class="group"><h4><a href="/sheikh/' + sh.id + '/">' + esc(sh.name) + '</a> <span class="n">(' + num(sh._series.length) + ')</span></h4>\n<div class="rows">\n';
+    for (const s of sh._series) body += seriesRow(s) + '\n';
+    body += '</div></div>\n';
+  }
+  body += '<div class="note">' + esc(RIGHTS) + '</div>\n';
+  const ld = [{
+    '@context': 'https://schema.org', '@type': 'CollectionPage',
+    name: sec.name, description: desc, url: url, inLanguage: 'ar',
+    mainEntity: {
+      '@type': 'ItemList', numberOfItems: st.sheikhs.length,
+      itemListElement: st.sheikhs.slice(0, 50).map((sh, i) => ({
+        '@type': 'ListItem', position: i + 1, name: sh.name, url: SITE + '/sheikh/' + sh.id + '/'
+      }))
+    }
+  }, breadcrumbs([['الرئيسية', '/'], ['الأقسام', '/sections/'], [sec.name, '/section/' + sec.id + '/']])];
+  return shell({ title, desc, canonical: url, body, ld, active: 'sections' });
+}
+
+/* ---------------- آخر الإضافات ---------------- */
+const LATEST = SERIES.slice().sort((a, b) => (b.added || '').localeCompare(a.added || '') || (b.order - a.order));
+function latestPage() {
+  const url = SITE + '/latest/';
+  const items = LATEST.slice(0, 100);
+  const title = 'آخر الإضافات — أحدث السلاسل في الموسوعة | الخطب والدروس';
+  const desc = 'أحدث السلاسل المضافة لموسوعة الخطب والدروس (' + num(SERIES.length) + ' سلسلة إجمالًا)، من القنوات الرسمية لأصحابها، مجانًا وبلا إعلانات.';
+  let body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a><a class="crumb" href="/sheikh/">كل الشيوخ</a></div>\n';
+  body += '<h3 class="sec">آخر الإضافات</h3>\n';
+  body += '<div class="rows">\n';
+  for (const s of items) {
+    body += '<a class="row" href="/series/' + s.slugEnc + '/">'
+      + '<div class="play">' + PLAY_SVG + '</div>'
+      + '<div class="t"><b>' + esc(s.title) + '</b><small>' + esc(s.sname) + ' • ' + (s.epCount ? pl(s.epCount) : '') + ' • ' + esc(s.added || '') + '</small></div>'
+      + '</a>\n';
+  }
+  body += '</div>\n';
+  body += '<div class="note">' + esc(RIGHTS) + '</div>\n';
+  const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url: url, inLanguage: 'ar',
+    mainEntity: { '@type': 'ItemList', numberOfItems: items.length,
+      itemListElement: items.slice(0, 30).map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.title, url: SITE + '/series/' + s.slugEnc + '/' })) } },
+  breadcrumbs([['الرئيسية', '/'], ['آخر الإضافات', '/latest/']])];
+  return shell({ title, desc, canonical: url, body, ld, active: '' });
+}
+
+/* ---------------- فورمات ---------------- */
+function formPage(cfg) {
+  const url = SITE + cfg.path;
+  const fields = cfg.fields.map(f => {
+    const tag = f.type === 'textarea' ? 'textarea' : 'input';
+    return '  <div class="row2"><label for="' + f.name + '">' + esc(f.label) + '</label>\n'
+      + (tag === 'textarea'
+        ? '<textarea id="' + f.name + '" name="' + f.name + '"' + (f.required ? ' required' : '') + ' placeholder="' + esc(f.ph || '') + '"></textarea>'
+        : '<input id="' + f.name + '" name="' + f.name + '" type="' + (f.type || 'text') + '"' + (f.required ? ' required' : '') + ' placeholder="' + esc(f.ph || '') + '">')
+      + (f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '') + '</div>\n';
+  }).join('');
+  const js = '(function(){'
+    + 'var W=' + JSON.stringify(WORKER + '/api/submit') + ';'
+    + 'var f=document.getElementById("theform"),m=document.getElementById("formmsg"),b=document.getElementById("sendbtn");'
+    + 'if(!f)return;'
+    + 'f.addEventListener("submit",function(ev){ev.preventDefault();'
+    + 'var g=function(n){var el=f.elements[n];return el?el.value:"";};'
+    + 'var d={type:' + JSON.stringify(cfg.type) + ',name:g("sname"),url:g("surl"),message:g("smsg"),contact:g("scontact"),hp:g("shp")};'
+    + 'b.disabled=true;m.className="formmsg";m.textContent="";'
+    + 'fetch(W,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)})'
+    + '.then(function(r){return r.json().then(function(j){return{s:r.status,j:j||{}};});})'
+    + '.then(function(x){'
+    + 'if(x.j.ok){f.reset();m.className="formmsg ok";m.textContent=' + JSON.stringify(cfg.thanks) + ';}'
+    + 'else{m.className="formmsg err";m.textContent=(x.j.error==="message")?"الرسالة قصيرة جدًا — اكتب سطرين للتوضيح.":"ماحصلش إرسال، جرّب تاني بعد شوية.";}'
+    + '}).catch(function(){m.className="formmsg err";m.textContent="ماحصلش إرسال — اتأكد من الاتصال وجرّب تاني.";})'
+    + '.then(function(){b.disabled=false;});});})();';
+  let body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a></div>\n';
+  body += '<h3 class="sec">' + esc(cfg.title) + '</h3>\n';
+  body += '<p class="secsum">' + esc(cfg.intro) + '</p>\n';
+  body += '<form class="fform" id="theform" novalidate>\n' + fields
+    + '  <div class="hp"><label for="shp">اتركه فاضي</label><input id="shp" name="shp" type="text" tabindex="-1" autocomplete="off"></div>\n'
+    + '  <button id="sendbtn" type="submit">' + esc(cfg.button) + '</button>\n'
+    + '  <div class="formmsg" id="formmsg" role="status" aria-live="polite"></div>\n'
+    + '  <noscript><p class="hint" style="margin-top:10px">الفورم محتاج جافاسكريبت. تقدر كمان تبعت على samisaleh875@gmail.com</p></noscript>\n'
+    + '</form>\n';
+  body += '<div class="note">' + esc(RIGHTS) + '</div>\n';
+  body += '<script>' + js + '</script>\n';
+  return shell({ title: cfg.title + ' | الخطب والدروس', desc: cfg.intro, canonical: url, body, ld: [], active: '', robots: 'index,follow' });
+}
+
+/* ---------------- صفحة قراءة الرسايل (اختيارية) ---------------- */
+function inboxPage(cfg) {
+  const url = SITE + cfg.adminPath + '/';
+  const js = '(function(){'
+    + 'var K=' + JSON.stringify(cfg.readKey) + ',W=' + JSON.stringify(WORKER + '/api/list') + ';'
+    + 'var box=document.getElementById("inbox");'
+    + 'function d(t){try{return new Date(t).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"});}catch(e){return String(t);}}'
+    + 'fetch(W+"?key="+encodeURIComponent(K)+"&limit=200").then(function(r){return r.json();}).then(function(j){'
+    + 'if(!j.ok){box.innerHTML="<p>مش قادر أقرأ الرسايل: "+(j.error||"")+"</p>";return;}'
+    + 'document.getElementById("cnt").textContent=j.total;'
+    + 'if(!j.items.length){box.innerHTML="<p>مفيش رسايل لحد الآن.</p>";return;}'
+    + 'var h="";j.items.forEach(function(it){'
+    + 'var t=it.type==="report"?"بلاغ لينك مكسور":"اقتراح شيخ";'
+    + 'h+="<div class=inboxitem><div class=h><span>"+t+"</span><span>•</span><span>"+d(it.ts)+"</span>"+(it.name?"<span>• "+it.name.replace(/[<>&]/g,"")+"</span>":"")+(it.contact?"<span>• "+it.contact.replace(/[<>&]/g,"")+"</span>":"")+"</div>";'
+    + 'h+="<div class=b>"+String(it.message||"").replace(/[<>&]/g,function(c){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[c];})+"</div>";'
+    + 'if(it.url){h+="<div class=u>"+String(it.url).replace(/[<>&"]/g,"")+"</div>";}'
+    + 'h+="</div>";});'
+    + 'box.innerHTML=h;}).catch(function(){box.innerHTML="<p>مش قادر أقرأ الرسايل دلوقتي.</p>";});})();';
+  const body = '<div class="crumbbar"><a class="crumb" href="/">→ الرئيسية</a></div>\n'
+    + '<h3 class="sec">صندوق الرسايل <span class="n">(<b id="cnt">—</b>)</span></h3>\n'
+    + '<p class="secsum">اقتراحات الشيوخ وبلاغات اللينكات المكسورة اللي وصلت من الزوار.</p>\n'
+    + '<div id="inbox"><p>جارٍ التحميل…</p></div>\n'
+    + '<script>' + js + '</script>\n';
+  return shell({ title: 'صندوق الرسايل', desc: 'صفحة داخلية لقراءة رسايل الموسوعة.', canonical: url, body, ld: [], active: '', robots: 'noindex,nofollow' });
+}
+
+/* ---------------- صفحة 404 ---------------- */
+function notFoundPage() {
+  const body = '<div class="empty" style="margin-top:28px">'
+    + '<b>مفيش صفحة بالعنوان ده</b>'
+    + 'يمكن الرابط قديم أو فيه غلطة إملائية. جرّب من هنا:'
+    + '<div class="links" style="justify-content:center;margin-top:16px">'
+    + '<a class="btn primary" href="/">الرئيسية</a>'
+    + '<a class="btn" href="/sections/">الأقسام</a>'
+    + '<a class="btn" href="/sheikh/">كل الشيوخ</a>'
+    + '</div></div>';
+  return shell({
+    title: 'الصفحة غير موجودة | الخطب والدروس',
+    desc: 'الصفحة المطلوبة غير موجودة. تصفّح الأقسام والشيوخ والسلاسل في موسوعة الخطب والدروس.',
+    canonical: SITE + '/404.html', body, ld: [], active: '', robots: 'noindex,follow'
+  });
 }
 
 /* ---------------- الكتابة ---------------- */
@@ -432,31 +659,98 @@ for (const sh of SHEIKHS) {
   }
 }
 writePage('sheikh', sheikhIndexPage());
-
-/* ---------------- صفحة 404 ---------------- */
-function notFoundPage() {
-  const body = '<div class="empty" style="margin-top:28px">'
-    + '<b>مفيش صفحة بالعنوان ده</b>'
-    + 'يمكن الرابط قديم أو فيه غلطة إملائية. جرّب من هنا:'
-    + '<div class="links" style="justify-content:center;margin-top:16px">'
-    + '<a class="btn primary" href="/">الرئيسية</a>'
-    + '<a class="btn" href="/sheikh/">كل الشيوخ</a>'
-    + '</div></div>';
-  return shell({
-    title: 'الصفحة غير موجودة | الخطب والدروس',
-    desc: 'الصفحة المطلوبة غير موجودة. تصفّح كل الشيوخ والسلاسل في موسوعة الخطب والدروس.',
-    canonical: SITE + '/404.html',
-    body, ld: [], active: ''
-  }).replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">');
-}
+writePage('sections', sectionsIndexPage());
+for (const sec of SECS) writePage('section/' + sec.id, sectionPage(sec));
+writePage('latest', latestPage());
+writePage('suggest', formPage({
+  type: 'suggest', path: '/suggest/', title: 'اقترح شيخ',
+  intro: 'عارف شيخ أو داعية دروسه مفيدة ومحتواه على قناته الرسمية؟ اكتب اسمه ورابط قناته الرسمية، وهنراجعها ونضيفه للموسوعة.',
+  button: 'ابعت الاقتراح',
+  thanks: 'وصلنا اقتراحك، جزاك الله خيرًا. هنراجع القناة الرسمية ونضيف الشيخ لو مناسب.',
+  fields: [
+    { name: 'sname', label: 'اسم الشيخ أو الداعية', ph: 'مثال: الشيخ فلان الفلاني', required: true },
+    { name: 'surl', label: 'رابط القناة الرسمية على يوتيوب', ph: 'https://www.youtube.com/@…', hint: 'لو مش عارفه سيبه فاضي، بس القناة الرسمية مهمة للمراجعة.' },
+    { name: 'smsg', label: 'نبذة عنه أو سلاسله المفيدة', type: 'textarea', ph: 'اكتب سطرين عن تخصصه وأشهر سلاسله', required: true },
+    { name: 'scontact', label: 'وسيلة تواصل (اختياري)', ph: 'إيميل أو تليجرام لو تحب نرد عليك' }
+  ]
+}));
+writePage('report', formPage({
+  type: 'report', path: '/report/', title: 'بلّغ عن لينك مكسور',
+  intro: 'لو لقيت لينك مش شغال أو حلقة مش موجودة، اكتبلنا الرابط والمشكلة وهنصلّحها.',
+  button: 'ابعت البلاغ',
+  thanks: 'وصلنا البلاغ، شكرًا لك. هنراجع اللينك ونصلّحه.',
+  fields: [
+    { name: 'surl', label: 'الرابط اللي فيه مشكلة', ph: 'https://shuyukh.pages.dev/series/…', required: true },
+    { name: 'sname', label: 'اسمك (اختياري)' },
+    { name: 'smsg', label: 'إيه المشكلة؟', type: 'textarea', ph: 'مثال: اللينك بيرجع صفحة مش موجودة / الحلقة اتمسحت من القناة', required: true },
+    { name: 'scontact', label: 'وسيلة تواصل (اختياري)' }
+  ]
+}));
 fs.writeFileSync(path.join(ROOT, '404.html'), notFoundPage());
+
+/* خريطة الأقسام لموقع SPA */
+const secNames = {};
+SECS.forEach(s => { secNames[s.id] = s.name; });
+fs.writeFileSync(path.join(ROOT, 'sections-data.js'),
+  'window.__SEC_NAMES__=' + JSON.stringify(secNames) + ';\n'
+  + 'window.__SEC_SHEIKH__=' + JSON.stringify(SHEIKH_SECS) + ';\n');
+
+/* صفحة صندوق الرسايل (محلية، مش في الريبو) */
+const LOCAL_CFG = path.join(ROOT, 'forms.local.json');
+if (fs.existsSync(LOCAL_CFG)) {
+  const raw = JSON.parse(fs.readFileSync(LOCAL_CFG, 'utf8'));
+  const cfg = {
+    adminPath: raw.admin_path || raw.adminPath || '',
+    readKey: raw.read_key || raw.readKey || ''
+  };
+  if (cfg.adminPath && cfg.readKey) {
+    const rel = cfg.adminPath.replace(/^\//, '');
+    writePage(rel, inboxPage(cfg));
+    console.log('صفحة الرسايل: ' + cfg.adminPath + '/');
+  } else {
+    console.log('تحذير: forms.local.json ناقص admin_path أو read_key');
+  }
+} else {
+  console.log('forms.local.json مش موجود — مفيش صفحة رسايل');
+}
+
+/* ---------------- حقن قسم الرئيسية (الأقسام + آخر الإضافات) ---------------- */
+function homeBlock() {
+  const secLinks = SECS.map(sec => {
+    const st = sectionStats(sec.id);
+    return '<a href="/section/' + sec.id + '/" style="display:inline-block;margin:0 0 8px 8px;padding:8px 14px;border:1.5px solid #d6e6ee;border-radius:999px;background:#fff;color:#0f766e;font-weight:800;font-size:15px;text-decoration:none">'
+      + esc(sec.name) + ' <span style="color:#48606f;font-weight:700;font-size:13px">(' + num(st.sheikhs.length) + ')</span></a>';
+  }).join('');
+  const latest = LATEST.slice(0, 8).map(s =>
+    '<li style="margin-bottom:6px"><a href="/series/' + s.slugEnc + '/" style="color:#0f766e;font-weight:700">' + esc(s.title) + '</a>'
+    + ' <span style="color:#48606f;font-size:14px">— ' + esc(s.sname) + '</span></li>').join('');
+  return '<h3 style="font-size:19px;margin:18px 0 8px;color:#0f766e">أقسام الموسوعة</h3>'
+    + '<div style="margin-bottom:6px">' + secLinks + '</div>'
+    + '<h3 style="font-size:19px;margin:18px 0 8px;color:#0f766e">آخر الإضافات</h3>'
+    + '<ul style="font-size:16px;margin:0;padding-inline-start:22px">' + latest + '</ul>'
+    + '<p style="font-size:16px;margin:10px 0 0"><a href="/latest/" style="color:#0f766e;font-weight:800">كل الإضافات ←</a></p>';
+}
+{
+  const re = /<!--AUTO:HOME:START-->[\s\S]*?<!--AUTO:HOME:END-->/;
+  if (re.test(indexHtml)) {
+    const updated = indexHtml.replace(re, '<!--AUTO:HOME:START-->' + homeBlock() + '<!--AUTO:HOME:END-->');
+    fs.writeFileSync(path.join(ROOT, 'index.html'), updated);
+  } else {
+    console.log('تحذير: علامات AUTO:HOME مش موجودة في index.html');
+  }
+}
 
 /* ---------------- sitemap + robots + تحويلات ---------------- */
 const urls = [];
 urls.push({ loc: SITE + '/', pri: '1.0', cf: 'weekly' });
+urls.push({ loc: SITE + '/sections/', pri: '0.9', cf: 'weekly' });
+SECS.forEach(sec => urls.push({ loc: SITE + '/section/' + sec.id + '/', pri: '0.8', cf: 'monthly' }));
 urls.push({ loc: SITE + '/sheikh/', pri: '0.9', cf: 'weekly' });
 SHEIKHS.forEach(sh => urls.push({ loc: SITE + '/sheikh/' + sh.id + '/', pri: '0.8', cf: 'monthly' }));
 SERIES.forEach(s => urls.push({ loc: SITE + '/series/' + s.slugEnc + '/', pri: '0.6', cf: 'monthly' }));
+urls.push({ loc: SITE + '/latest/', pri: '0.5', cf: 'daily' });
+urls.push({ loc: SITE + '/suggest/', pri: '0.3', cf: 'yearly' });
+urls.push({ loc: SITE + '/report/', pri: '0.3', cf: 'yearly' });
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(u => '  <url><loc>' + u.loc.replace(/&/g, '&amp;') + '</loc><lastmod>' + TODAY + '</lastmod><changefreq>' + u.cf + '</changefreq><priority>' + u.pri + '</priority></url>').join('\n')
   + '\n</urlset>\n';
@@ -467,6 +761,7 @@ fs.writeFileSync(path.join(ROOT, '_redirects'), redirects);
 
 console.log('صفحات الشيوخ: ' + nSheikh);
 console.log('صفحات السلاسل: ' + nSeries);
+console.log('أقسام: ' + SECS.length);
 console.log('روابط sitemap: ' + urls.length);
 console.log('تحويلات قديمة: ' + SERIES.length);
 console.log('إجمالي الحلقات المفهرسة: ' + SERIES.reduce((a, s) => a + s.epCount, 0));

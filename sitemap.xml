@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://shuyukh.pages.dev/</loc><lastmod>2026-12-13</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://shuyukh.pages.dev/sections/</loc><lastmod>2026-12-13</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/aqeedah/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/fiqh/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/hadith/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/tafsir/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/tazkiya/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/lugha/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/fatwa/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/qiraat/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/usra/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/shabab/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://shuyukh.pages.dev/section/sira/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://shuyukh.pages.dev/sheikh/</loc><lastmod>2026-12-13</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://shuyukh.pages.dev/sheikh/samir/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://shuyukh.pages.dev/sheikh/huwaini/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -1108,4 +1120,7 @@
   <url><loc>https://shuyukh.pages.dev/series/%D8%AF%D8%B1%D8%B1-%D9%88%D9%81%D9%88%D8%A7%D8%A6%D8%AF-%D9%88%D9%85%D9%88%D8%A7%D8%B9%D8%B8/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shuyukh.pages.dev/series/%D9%85%D8%AD%D8%A7%D8%B6%D8%B1%D8%A7%D8%AA-%D9%88%D8%AE%D8%B7%D8%A8-%D8%B5%D9%88%D8%AA%D9%8A%D8%A9/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shuyukh.pages.dev/series/%D9%85%D8%AD%D8%A7%D8%B6%D8%B1%D8%A7%D8%AA-%D9%88%D8%AE%D8%B7%D8%A8-%D8%B5%D9%88%D8%AA%D9%8A%D8%A9-hamidi/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://shuyukh.pages.dev/latest/</loc><lastmod>2026-12-13</lastmod><changefreq>daily</changefreq><priority>0.5</priority></url>
+  <url><loc>https://shuyukh.pages.dev/suggest/</loc><lastmod>2026-12-13</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://shuyukh.pages.dev/report/</loc><lastmod>2026-12-13</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
