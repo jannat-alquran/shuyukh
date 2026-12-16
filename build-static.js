@@ -856,6 +856,15 @@ const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap);
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n');
 const redirects = SERIES.map(s => '/series/' + s.oldSlug + '/ /series/' + s.slugEnc + '/ 301').join('\n') + '\n';
+try {
+  const rf = path.join(ROOT, '_redirects');
+  let r = fs.readFileSync(rf, 'utf8');
+  if (!r.includes('/series/النفاق/')) {
+    r += '\n/series/النفاق/ /sheikh/tarefe/ 301\n';
+    fs.writeFileSync(rf, r);
+  }
+} catch (e) {}
+
 fs.writeFileSync(path.join(ROOT, '_redirects'), redirects);
 
 console.log('صفحات الشيوخ: ' + nSheikh);
