@@ -176,7 +176,7 @@ function booksFor(sectionId) { return BOOKS.filter(b => (b.sections || []).index
 
 /* ---------------- الأقسام ---------------- */
 const SEC_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'sections.json'), 'utf8'));
-const SECS = SEC_DATA.sections;
+const SECS = SEC_DATA.sections.filter(s => !s.hidden);
 const SEC_BY_ID = {};
 SECS.forEach(s => { SEC_BY_ID[s.id] = s; });
 const SHEIKH_SECS = SEC_DATA.sheikhs;
