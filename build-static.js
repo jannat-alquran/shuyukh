@@ -434,7 +434,7 @@ function sheikhPage(sh) {
     body += '  <div class="facts"><h4>' + (sh.kind === 'alim' ? 'بطاقة العالم' : 'بطاقة الشيخ') + '</h4><ul>';
     for (const f of sh.facts) {
       body += '<li><span>' + esc(f[0]) + '</span> ' + (f[2]
-        ? '<a class="bsrc" href="' + esc(f[2]) + '" target="_blank" rel="noopener">' + esc(f[1]) + '</a>'
+        ? '<a class="bsrc" href="' + esc(f[2]) + '" target="_blank" rel="noopener">' + esc(/wikipedia\.org/.test(f[2]) ? 'ويكيبيديا — مصدر عام' : f[1]) + '</a>'
         : '<b>' + esc(f[1]) + '</b>') + '</li>';
     }
     body += '</ul></div>\n';
