@@ -380,7 +380,7 @@ function seriesRow(s) {
     + '</a>';
 }
 function cardState(sh) {
-  if (sh.kind === 'alim') return sh.era || '';
+  if (sh.kind === 'alim') return (sh.era ? sh.era + ' · ' : '') + 'ترجمة فقط';
   if (sh._series.length) return sl(sh._series.length) + ' • ' + pl(sh._eps);
   if (sh.ch) return 'دروسه على قناته الرسمية — لسه بنفهرس سلاسله';
   return 'ترجمة فقط — مفيش له دروس على يوتيوب';

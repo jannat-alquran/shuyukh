@@ -392,7 +392,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
   function shLatin(sh){ return (L!=="ar" && ENX.n && ENX.n[sh.id]) ? ENX.n[sh.id] : ""; }
   function shFacts(sh){ return (L!=="ar" && sh.facts_en && sh.facts_en.length) ? sh.facts_en : (sh.facts||[]); }
   function shState(sh,n){
-    if(sh.kind==="alim") return sh.era||"";
+    if(sh.kind==="alim") return (sh.era? sh.era+" · ":"")+"ترجمة فقط";
     if(n>0) return n+' '+t("series");
     if(sh.ch) return "دروسه على قناته الرسمية — لسه بنفهرس سلاسله";
     return "ترجمة فقط — مفيش له دروس على يوتيوب";
