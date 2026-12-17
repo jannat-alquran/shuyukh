@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://shuyukh.pages.dev/series/%D8%AF%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A9/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://shuyukh.pages.dev/series/%D8%AA%D9%84%D8%A7%D9%88%D8%A9-%D9%82%D8%B1%D8%A2%D9%86%D9%8A%D8%A9-%D9%86%D9%81%D9%88%D8%B3/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shuyukh.pages.dev/series/%D8%A3%D8%AF%D8%B9%D9%8A%D8%A9-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AD%D8%B5%D9%86/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shuyukh.pages.dev/series/%D8%AF%D8%B9%D8%A7%D8%A1-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AD%D8%B5%D9%86/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://shuyukh.pages.dev/series/%D8%AD%D9%84%D9%82%D8%A7%D8%AA-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AD%D8%B5%D9%86-%D9%85%D8%B5%D8%B7%D9%81%D9%89-%D8%AD%D8%B3%D9%86%D9%8A-%D8%B1%D9%85%D8%B6%D8%A7%D9%86-1447-2026/</loc><lastmod>2026-12-17</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -456,4 +454,7 @@
   <url><loc>https://shuyukh.pages.dev/latest/</loc><lastmod>2026-12-17</lastmod><changefreq>daily</changefreq><priority>0.5</priority></url>
   <url><loc>https://shuyukh.pages.dev/suggest/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://shuyukh.pages.dev/report/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://shuyukh.pages.dev/privacy/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://shuyukh.pages.dev/terms/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://shuyukh.pages.dev/contact/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.2</priority></url>
 </urlset>

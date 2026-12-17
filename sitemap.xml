@@ -1372,4 +1372,7 @@
   <url><loc>https://shuyukh.pages.dev/latest/</loc><lastmod>2026-12-17</lastmod><changefreq>daily</changefreq><priority>0.5</priority></url>
   <url><loc>https://shuyukh.pages.dev/suggest/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://shuyukh.pages.dev/report/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://shuyukh.pages.dev/privacy/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://shuyukh.pages.dev/terms/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://shuyukh.pages.dev/contact/</loc><lastmod>2026-12-17</lastmod><changefreq>yearly</changefreq><priority>0.2</priority></url>
 </urlset>

@@ -177,6 +177,17 @@ function booksFor(sectionId) { return BOOKS.filter(b => (b.sections || []).index
 /* ---------------- الأقسام ---------------- */
 const SEC_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'sections.json'), 'utf8'));
 const SECS = SEC_DATA.sections.filter(s => !s.hidden);
+// عدّاد عناوين السلاسل لكل شيخ عشان نمنع تكرار <title>
+const TITLE_COUNTS = {};
+SHEIKHS.forEach(sh => {
+  Object.keys(sh.groups || {}).forEach(g => {
+    (sh.groups[g] || []).forEach(([t]) => {
+      const k = sh.id + '|' + t;
+      TITLE_COUNTS[k] = (TITLE_COUNTS[k] || 0) + 1;
+    });
+  });
+});
+const TITLE_SEEN = {};
 const SEC_BY_ID = {};
 SECS.forEach(s => { SEC_BY_ID[s.id] = s; });
 const SHEIKH_SECS = SEC_DATA.sheikhs;
@@ -485,7 +496,13 @@ function sheikhPage(sh) {
 /* ---------------- صفحة سلسلة ---------------- */
 function seriesPage(s, sh) {
   const url = SITE + '/series/' + s.slugEnc + '/';
-  const title = 'موسوعة الشيوخ — ' + s.title + ' — ' + sh.name;
+  let titleBase = s.title;
+  const tkey = sh.id + '|' + s.title;
+  if ((TITLE_COUNTS[tkey] || 0) > 1) {
+    const n = (TITLE_SEEN[tkey] = (TITLE_SEEN[tkey] || 0) + 1);
+    titleBase = s.title + ' (' + (s.g ? s.g + ' ' : '') + n + ')';
+  }
+  const title = 'موسوعة الشيوخ — ' + titleBase + ' — ' + sh.name;
   const isIw = /^(iw:|UC:)/.test(String(s.pid)); // iw: تسجيلات إسلام ويب، UC: سلسلة مبنية من قناة (مفيش قائمة تشغيل)
   const desc = s.title + ' — ' + sh.name + (s.g ? ' (' + s.g + ')' : '') + ': ' + pl(s.epCount)
     + (isIw ? ' من تسجيلات إسلام ويب الصوتية، مجانية وبلا إعلانات.'
@@ -937,6 +954,9 @@ urls.push({ loc: SITE + '/books/', pri: '0.5', cf: 'monthly' });
 urls.push({ loc: SITE + '/latest/', pri: '0.5', cf: 'daily' });
 urls.push({ loc: SITE + '/suggest/', pri: '0.3', cf: 'yearly' });
 urls.push({ loc: SITE + '/report/', pri: '0.3', cf: 'yearly' });
+urls.push({ loc: SITE + '/privacy/', pri: '0.2', cf: 'yearly' });
+urls.push({ loc: SITE + '/terms/', pri: '0.2', cf: 'yearly' });
+urls.push({ loc: SITE + '/contact/', pri: '0.2', cf: 'yearly' });
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(u => '  <url><loc>' + u.loc.replace(/&/g, '&amp;') + '</loc><lastmod>' + TODAY + '</lastmod><changefreq>' + u.cf + '</changefreq><priority>' + u.pri + '</priority></url>').join('\n')
   + '\n</urlset>\n';
