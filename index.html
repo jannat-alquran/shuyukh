@@ -592,7 +592,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
     SERIES.forEach(function(x){ if(x.pid===pid && x.sid===sid) item=x; });
     if(!item) return vNotFound();
     addRecent(item);
-    var url = item.pid.indexOf("iw:")===0 ? (location.origin+location.pathname+"#/series/"+sid+"/"+encodeURIComponent(pid)) : "https://www.youtube.com/playlist?list="+item.pid;
+    var url = /^(iw:|UC:)/.test(String(item.pid)) ? (location.origin+location.pathname+"#/series/"+sid+"/"+encodeURIComponent(pid)) : "https://www.youtube.com/playlist?list="+item.pid;
     var h = '<a class="crumb" href="#/sheikh/'+sid+'">'+esc("→ "+item.sname)+'</a>';
     h += '<h3 class="sec">'+esc(item.title)+'</h3>';
     h += '<div class="playerbox"><div class="frame" id="frame" data-pid="'+esc(item.pid)+'">'
@@ -1355,7 +1355,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
     if(!item) return vNotFound();
     addRecent(item);
     setLast({sid:sid, pid:pid, vid:vid||"", title:item.title, sname:item.sname, ts:Date.now()});
-    var url = item.pid.indexOf("iw:")===0 ? (location.origin+location.pathname+"#/series/"+sid+"/"+encodeURIComponent(pid)) : "https://www.youtube.com/playlist?list="+item.pid;
+    var url = /^(iw:|UC:)/.test(String(item.pid)) ? (location.origin+location.pathname+"#/series/"+sid+"/"+encodeURIComponent(pid)) : "https://www.youtube.com/playlist?list="+item.pid;
     var h = '<a class="crumb" href="#/sheikh/'+sid+'">'+esc("→ "+item.sname)+'</a>';
     h += '<h3 class="sec">'+esc(item.title)+'</h3>';
     if(vid && IWAUD[vid]){

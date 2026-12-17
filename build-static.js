@@ -486,7 +486,7 @@ function sheikhPage(sh) {
 function seriesPage(s, sh) {
   const url = SITE + '/series/' + s.slugEnc + '/';
   const title = 'موسوعة الشيوخ — ' + s.title + ' — ' + sh.name;
-  const isIw = String(s.pid).indexOf('iw:') === 0;
+  const isIw = /^(iw:|UC:)/.test(String(s.pid)); // iw: تسجيلات إسلام ويب، UC: سلسلة مبنية من قناة (مفيش قائمة تشغيل)
   const desc = s.title + ' — ' + sh.name + (s.g ? ' (' + s.g + ')' : '') + ': ' + pl(s.epCount)
     + (isIw ? ' من تسجيلات إسلام ويب الصوتية، مجانية وبلا إعلانات.'
       : ' تُعرض من قناة الشيخ الرسمية على يوتيوب، مجانية وبلا إعلانات.');
