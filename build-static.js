@@ -925,6 +925,7 @@ function homeBlock() {
 }
 
 /* ---------------- sitemap + robots + تحويلات ---------------- */
+let SITEMAP_PARTS = [];
 const urls = [];
 urls.push({ loc: SITE + '/', pri: '1.0', cf: 'weekly' });
 urls.push({ loc: SITE + '/sections/', pri: '0.9', cf: 'weekly' });
@@ -940,7 +941,26 @@ const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
   + urls.map(u => '  <url><loc>' + u.loc.replace(/&/g, '&amp;') + '</loc><lastmod>' + TODAY + '</lastmod><changefreq>' + u.cf + '</changefreq><priority>' + u.pri + '</priority></url>').join('\n')
   + '\n</urlset>\n';
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap);
-fs.writeFileSync(path.join(ROOT, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n');
+// خريطة مقسمة: ٣ ملفات + فهرس، عشان جوجل تقرأها لو الملف الكبير مشكلة
+const CHUNKS = 3;
+const per = Math.ceil(urls.length / CHUNKS);
+const parts = [];
+for (let i = 0; i < CHUNKS; i++) {
+  const slice = urls.slice(i * per, (i + 1) * per);
+  if (!slice.length) continue;
+  const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + slice.map(u => '  <url><loc>' + u.loc.replace(/&/g, '&amp;') + '</loc><lastmod>' + TODAY + '</lastmod><changefreq>' + u.cf + '</changefreq><priority>' + u.pri + '</priority></url>').join('\n')
+    + '\n</urlset>\n';
+  const name = 'sitemap-' + (i + 1) + '.xml';
+  fs.writeFileSync(path.join(ROOT, name), body);
+  parts.push({ name, n: slice.length });
+}
+const index = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + parts.map(p2 => '  <sitemap><loc>' + SITE + '/' + p2.name + '</loc><lastmod>' + TODAY + '</lastmod></sitemap>').join('\n')
+  + '\n</sitemapindex>\n';
+fs.writeFileSync(path.join(ROOT, 'sitemap-index.xml'), index);
+fs.writeFileSync(path.join(ROOT, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap-index.xml\n');
+SITEMAP_PARTS = parts;
 const redirects = SERIES.map(s => '/series/' + s.oldSlug + '/ /series/' + s.slugEnc + '/ 301').join('\n') + '\n';
 try {
   const rf = path.join(ROOT, '_redirects');
@@ -956,6 +976,6 @@ fs.writeFileSync(path.join(ROOT, '_redirects'), redirects);
 console.log('صفحات الشيوخ: ' + nSheikh);
 console.log('صفحات السلاسل: ' + nSeries);
 console.log('أقسام: ' + SECS.length);
-console.log('روابط sitemap: ' + urls.length);
+console.log('روابط sitemap: ' + urls.length + ' (مقسمة: ' + SITEMAP_PARTS.map(p2 => p2.name + '=' + p2.n).join(' · ') + ')');
 console.log('تحويلات قديمة: ' + SERIES.length);
 console.log('إجمالي الحلقات المفهرسة: ' + SERIES.reduce((a, s) => a + s.epCount, 0));
