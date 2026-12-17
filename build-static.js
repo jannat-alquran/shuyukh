@@ -313,7 +313,7 @@ function footerHtml() {
   return '<footer>\n'
     + '  <a class="appdl" href="https://shuyukh-forms.samisaleh875.workers.dev/api/dl"><svg viewBox="0 0 24 24"><path d="M12 3v10.5l3.5-3.5 1.4 1.4L12 16.3l-4.9-4.9 1.4-1.4L12 13.5V3zM5 19h14v2H5z"/></svg> تحميل التطبيق</a>\n'
     + '  <div class="counters"><span>👁 <b id="c-visits-v2">—</b> <span>زائر</span></span><span>⬇ <b id="c-installs">—</b> <span>تحميل</span></span></div>\n'
-    + '  <div class="footlinks"><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener">كل روابطي</a><a href="https://jannat-alquran.github.io/privacy.html">سياسة الخصوصية</a><a href="https://jannat-alquran.github.io/terms.html">الشروط والأحكام</a><a href="https://jannat-alquran.github.io/contact.html">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>\n'
+    + '  <div class="footlinks"><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener">كل روابطي</a><a href="/privacy/">سياسة الخصوصية</a><a href="/terms/">الشروط والأحكام</a><a href="/contact/">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>\n'
     + '  <div class="footnote">موسوعة الشيوخ — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>\n'
     + '  <div class="footnote" id="foot-rights">المحتوى من القنوات الرسمية على يوتيوب والحقوق لأصحابها، والموقع مجاني وبلا إعلانات.</div>\n'
     + '  <div class="footcopy">© 2026 سامي صالح — جميع الحقوق محفوظة</div>\n'
@@ -379,12 +379,18 @@ function seriesRow(s) {
     + '<div class="t"><b>' + esc(s.title) + '</b><small>' + (s.epCount ? pl(s.epCount) : 'قائمة التشغيل على القناة') + '</small></div>'
     + '</a>';
 }
+function cardState(sh) {
+  if (sh.kind === 'alim') return sh.era || '';
+  if (sh._series.length) return sl(sh._series.length) + ' • ' + pl(sh._eps);
+  if (sh.ch) return 'دروسه على قناته الرسمية — لسه بنفهرس سلاسله';
+  return 'ترجمة فقط — مفيش له دروس على يوتيوب';
+}
 function sheikhCard(sh) {
   return '<a class="sheikh" href="/sheikh/' + sh.id + '/">' + avatarHtml(sh)
     + '<div class="info"><h4>' + esc(sh.name) + '</h4>'
     + (sh.tag ? '<div class="tag">' + esc(sh.tag) + '</div>' : '')
     + secChipsHtml(sh.id, true)
-    + '<div class="cnt">' + (sh.kind === 'alim' ? esc(sh.era || '') : (sl(sh._series.length) + ' • ' + pl(sh._eps))) + '</div>'
+    + '<div class="cnt">' + esc(cardState(sh)) + '</div>'
     + (sh.bio ? '<div class="bio">' + esc(sh.bio) + '</div>' : '')
     + '</div></a>';
 }
@@ -430,6 +436,12 @@ function sheikhPage(sh) {
       + '</div>\n';
   }
   if (sh.bio) body += '  <div class="bio">' + esc(sh.bio) + '</div>\n';
+  if (!sh._series.length) {
+    body += sh.ch
+      ? '  <div class="note" style="background:#ecfdf5;border:1px solid #99f6e4;border-radius:12px;padding:12px 14px;margin:10px 0"><b>الدروس لسه مش مفهرسة هنا.</b> الشيخ عنده قناة رسمية على يوتيوب وفيها دروسه، لكن سلاسلها لسه ما اتضافتش للموسوعة. تقدر تتابعها من زرار «القناة الرسمية» تحت.</div>\n'
+      : '  <div class="note" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin:10px 0"><b>ترجمة فقط.</b> دي صفحة تعريف بعَلَم من أعلام المسلمين، مفيش له دروس صوتية أو مرئية على يوتيوب، فالصفحة فيها نبذة ومصدرها بس.</div>\n';
+  }
+
   if (Array.isArray(sh.facts) && sh.facts.length) {
     body += '  <div class="facts"><h4>' + (sh.kind === 'alim' ? 'بطاقة العالم' : 'بطاقة الشيخ') + '</h4><ul>';
     for (const f of sh.facts) {
@@ -759,6 +771,76 @@ function writePage(rel, html) {
   fs.writeFileSync(path.join(dir, 'index.html'), html);
 }
 
+function simplePage(title, bodyHtml, desc) {
+  return shell({
+    title: title + ' — موسوعة الشيوخ',
+    desc: desc || title,
+    body: '<section class="sheikh"><h1 class="sname">' + esc(title) + '</h1>'
+      + '<div class="bio" style="line-height:2">' + bodyHtml + '</div>'
+      + '<div class="links"><a class="btn" href="/">→ الرئيسية</a><a class="btn" href="/sheikh/">→ كل الشيوخ</a></div></section>'
+  });
+}
+
+function privacyPage() {
+  const b = [
+    '<p>موسوعة الشيوخ موقع مجاني بلا إعلانات، ومفيش فيه تسجيل حساب ولا شراء.</p>',
+    '<h3>إيه اللي بنحتفظ بيه</h3>',
+    '<ul>',
+    '<li><b>على جهازك بس:</b> المفضلة والوضع الليلي واللغة بيتخزنوا في متصفحك (localStorage) ومش بيتبعتوا لأي سيرفر.</li>',
+    '<li><b>عدّادان فقط:</b> عدّاد زيارات وعدّاد تحميلات للتطبيق، على سيرفر خاص بينا. بيعدّوا الرقم الكلي بس، من غير أسماء ولا إيميلات ولا تتبّع لتنقّل الزائر.</li>',
+    '<li><b>نموذج الاقتراح والبلاغ:</b> لو بعت اقتراح شيخ أو بلاغ لينك مكسور، بنحتفظ بالنص ووسيلة التواصل اللي تكتبها (اختيارية) عشان نراجعها ونرد لو احتجنا.</li>',
+    '</ul>',
+    '<h3>يوتيوب</h3>',
+    '<p>كل التلاوات والدروس بتتعرض من يوتيوب نفسه (تضمين رسمي أو لينك)، ويوتيوب ممكن يحط كوكيز على جهازك حسب سياسة جوجل. إحنا مش بنحط كوكيز تتبّع ولا بنبيع بيانات لأي حد.</p>',
+    '<h3>حقوق المحتوى</h3>',
+    '<p>الموقع مش بيستضيف ولا بيعيد رفع أي صوت أو فيديو، والحقوق لأصحاب القنوات. لو أنت صاحب محتوى وعايز حاجة تتشال، راسلنا على <a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a>.</p>',
+    '<h3>تغييرات</h3>',
+    '<p>لو السياسة اتغيرت، التغيير هيظهر في الصفحة دي.</p>'
+  ].join('\n');
+  return simplePage('سياسة الخصوصية', b, 'سياسة خصوصية موسوعة الشيوخ: مفيش إعلانات ولا تتبّع، والمفضلة محفوظة على جهازك.');
+}
+
+function termsPage() {
+  const b = [
+    '<p>باستخدامك موسوعة الشيوخ، أنت موافق على الشروط دي.</p>',
+    '<h3>المحتوى</h3>',
+    '<ul>',
+    '<li>كل الخطب والدروس والتلاوات بتتعرض من <b>القنوات الرسمية لأصحابها على يوتيوب</b>، والموقع مش بيستضيف ولا بيعيد رفع أي مادة.</li>',
+    '<li>الحقوق الفكرية لأصحاب القنوات والمؤلفين. إحنا بنعرض روابط وتضمين رسمي بس.</li>',
+    '<li>التراجم والبطاقات مكتوبة للتعريف بالشيخ، ومصدرها مكتوب في البطاقة نفسها.</li>',
+    '</ul>',
+    '<h3>الاستخدام</h3>',
+    '<ul>',
+    '<li>الموقع مجاني وبلا إعلانات، وممنوع استخدامه في أي غرض مخالف للقانون.</li>',
+    '<li>مفيش ضمان إن كل لينك شغال دايمًا؛ القنوات ممكن تحذف فيديو أو تغيّر قائمة تشغيل، وساعتها اللينك بيبوظ من عند صاحبه مش من عندنا.</li>',
+    '<li>لو لقيت لينك مكسور، بلّغ عنه من <a href="/report/">صفحة البلاغ</a>.</li>',
+    '</ul>',
+    '<h3>طلبات الإزالة</h3>',
+    '<p>لو أنت صاحب حق وعايز مادة تتشال، راسلنا على <a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a> وهنراجع الطلب ونشيل اللينك لو لازم.</p>',
+    '<h3>تغييرات</h3>',
+    '<p>ممكن نحدّث الشروط، والنسخة السارية هي اللي في الصفحة دي.</p>'
+  ].join('\n');
+  return simplePage('الشروط والأحكام', b, 'شروط استخدام موسوعة الشيوخ: المحتوى من القنوات الرسمية، والحقوق لأصحابها.');
+}
+
+function contactPage() {
+  const b = [
+    '<p>عندك سؤال أو ملاحظة أو طلب إزالة؟ اختار الطريقة الأنسب:</p>',
+    '<ul>',
+    '<li><b>إيميل:</b> <a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></li>',
+    '<li><b>اقتراح شيخ:</b> من <a href="/suggest/">صفحة «اقترح شيخ»</a> — اكتب الاسم ولينك القناة الرسمية لو تعرفها.</li>',
+    '<li><b>بلاغ لينك مكسور:</b> من <a href="/report/">صفحة البلاغ</a> — اكتب لينك الصفحة اللي فيها المشكلة.</li>',
+    '</ul>',
+    '<h3>قبل ما تبعت</h3>',
+    '<ul>',
+    '<li>لو اقتراح شيخ، الأفضل لينك <b>القناة الرسمية</b> على يوتيوب أو موقعه الرسمي، لأن الموقع بيعرض من المصادر الرسمية بس.</li>',
+    '<li>لو بلاغ لينك مكسور، اكتب اسم الشيخ أو السلسلة مع اللينك عشان نلاقيه بسرعة.</li>',
+    '</ul>',
+    '<p>بنراجع الرسايل بانتظام، والرد بيرجع على نفس وسيلة التواصل اللي تكتبها لو احتجنا.</p>'
+  ].join('\n');
+  return simplePage('اتصل بنا', b, 'طرق التواصل مع موسوعة الشيوخ: إيميل، اقتراح شيخ، أو بلاغ لينك مكسور.');
+}
+
 let nSheikh = 0, nSeries = 0;
 for (const sh of SHEIKHS) {
   writePage('sheikh/' + sh.id, sheikhPage(sh));
@@ -798,6 +880,9 @@ writePage('report', formPage({
   ]
 }));
 fs.writeFileSync(path.join(ROOT, '404.html'), notFoundPage());
+writePage('privacy', privacyPage());
+writePage('terms', termsPage());
+writePage('contact', contactPage());
 
 /* خريطة الأقسام لموقع SPA */
 const secNames = {};

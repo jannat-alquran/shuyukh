@@ -321,7 +321,7 @@ sami-a11y{--sami-a11y-edge:12px}
 <footer>
   <a class="appdl" href="https://shuyukh-forms.samisaleh875.workers.dev/api/dl"><svg viewBox="0 0 24 24"><path d="M12 3v10.5l3.5-3.5 1.4 1.4L12 16.3l-4.9-4.9 1.4-1.4L12 13.5V3h0zM5 19h14v2H5z"/></svg> تحميل التطبيق</a>
   <div class="counters"><span>👁 <b id="c-visits-v2">—</b> <span>زائر</span></span><span>⬇ <b id="c-installs">—</b> <span>تحميل</span></span></div>
-  <div class="footlinks"><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener" id="allLinks">كل روابطي</a><a href="https://jannat-alquran.github.io/privacy.html">سياسة الخصوصية</a><a href="https://jannat-alquran.github.io/terms.html">الشروط والأحكام</a><a href="https://jannat-alquran.github.io/contact.html">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>
+  <div class="footlinks"><a href="/sheikh/">فهرس الشيوخ</a><a href="https://rawabti.pages.dev/" target="_blank" rel="noopener" id="allLinks">كل روابطي</a><a href="/privacy/">سياسة الخصوصية</a><a href="/terms/">الشروط والأحكام</a><a href="/contact/">اتصل بنا</a><a href="mailto:samisaleh875@gmail.com">samisaleh875@gmail.com</a></div>
   <div id="foot1" class="footnote">موسوعة الشيوخ — صدقة جارية • جميع المواد تُعرض من قنوات أصحابها الرسمية</div>
   <div class="footnote" id="foot-rights">المحتوى من القنوات الرسمية على يوتيوب والحقوق لأصحابها، والموقع مجاني وبلا إعلانات.</div>
   <div id="foot2" class="footcopy">© 2026 سامي صالح — جميع الحقوق محفوظة</div>
@@ -391,6 +391,12 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
   }
   function shLatin(sh){ return (L!=="ar" && ENX.n && ENX.n[sh.id]) ? ENX.n[sh.id] : ""; }
   function shFacts(sh){ return (L!=="ar" && sh.facts_en && sh.facts_en.length) ? sh.facts_en : (sh.facts||[]); }
+  function shState(sh,n){
+    if(sh.kind==="alim") return sh.era||"";
+    if(n>0) return n+' '+t("series");
+    if(sh.ch) return "دروسه على قناته الرسمية — لسه بنفهرس سلاسله";
+    return "ترجمة فقط — مفيش له دروس على يوتيوب";
+  }
   function shBio(sh){ return (L!=="ar" && ENX.b && ENX.b[sh.id]) ? ENX.b[sh.id] : sh.bio; }
   function shTag(sh){ return (L!=="ar" && ENX.t && ENX.t[sh.tag]) ? ENX.t[sh.tag] : sh.tag; }
   function nameHtml(sh){
@@ -527,7 +533,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
     h += '<h3 class="sec">'+esc(t("sheikhs_h"))+'</h3><div class="grid">';
     S.forEach(function(sh){
       var n = SERIES.filter(function(x){return x.sid===sh.id;}).length;
-      h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+nameHtml(sh)+'</h4><div class="tag">'+esc(shTag(sh))+'</div>'+secChips(sh,true)+'<div class="cnt">'+((sh.kind==="alim")?esc(sh.era||""):(n+' '+esc(t("series"))))+'</div><div class="bio">'+esc(shBio(sh))+'</div></div></a>';
+      h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+nameHtml(sh)+'</h4><div class="tag">'+esc(shTag(sh))+'</div>'+secChips(sh,true)+'<div class="cnt">'+esc(shState(sh,n))+'</div><div class="bio">'+esc(shBio(sh))+'</div></div></a>';
     });
     h += '</div>';
     var rec = load(REC_KEY,[]);
@@ -635,7 +641,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
       shl.forEach(function(id){
         var sh = byId[id]; if(!sh) return;
         var n = SERIES.filter(function(x){return x.sid===sh.id;}).length;
-        hs += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+nameHtml(sh)+'</h4><div class="tag">'+esc(shTag(sh))+'</div>'+secChips(sh,true)+'<div class="cnt">'+((sh.kind==="alim")?esc(sh.era||""):(n+' '+esc(t("series"))))+'</div></div></a>';
+        hs += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+nameHtml(sh)+'</h4><div class="tag">'+esc(shTag(sh))+'</div>'+secChips(sh,true)+'<div class="cnt">'+esc(shState(sh,n))+'</div></div></a>';
       });
       hs += '</div>';
     }
@@ -670,7 +676,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
       h += '<h3 class="sec">'+esc(t("sheikhs_h"))+'</h3><div class="grid">';
       shs.forEach(function(sh){
         var n = SERIES.filter(function(x){return x.sid===sh.id;}).length;
-        h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+nameHtml(sh)+'</h4><div class="tag">'+esc(shTag(sh))+'</div>'+secChips(sh,true)+'<div class="cnt">'+((sh.kind==="alim")?esc(sh.era||""):(n+' '+esc(t("series"))))+'</div></div></a>';
+        h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+nameHtml(sh)+'</h4><div class="tag">'+esc(shTag(sh))+'</div>'+secChips(sh,true)+'<div class="cnt">'+esc(shState(sh,n))+'</div></div></a>';
       });
       h += '</div>';
     }
@@ -937,7 +943,7 @@ const SHEIKHS = window.__SHEIKHS_DATA__||[];
       if(ft && !ss.some(function(x){return x.g===ft;})) return;
       shown++;
       var n = ss.length;
-      h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+nameHtml(sh)+'</h4><div class="tag">'+esc(shTag(sh))+'</div>'+secChips(sh,true)+'<div class="cnt">'+((sh.kind==="alim")?esc(sh.era||""):(n+' '+esc(t("series"))))+'</div><div class="bio">'+esc(shBio(sh))+'</div></div></a>';
+      h += '<a class="sheikh" href="#/sheikh/'+sh.id+'">'+avatar(sh)+'<div class="info"><h4>'+nameHtml(sh)+'</h4><div class="tag">'+esc(shTag(sh))+'</div>'+secChips(sh,true)+'<div class="cnt">'+esc(shState(sh,n))+'</div><div class="bio">'+esc(shBio(sh))+'</div></div></a>';
     });
     if(!shown) h += '<div class="note">'+esc(t("nores_t"))+'</div>';
     return h+'</div>';
