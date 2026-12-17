@@ -775,9 +775,10 @@ function simplePage(title, bodyHtml, desc) {
   return shell({
     title: title + ' — موسوعة الشيوخ',
     desc: desc || title,
-    body: '<section class="sheikh"><h1 class="sname">' + esc(title) + '</h1>'
-      + '<div class="bio" style="line-height:2">' + bodyHtml + '</div>'
-      + '<div class="links"><a class="btn" href="/">→ الرئيسية</a><a class="btn" href="/sheikh/">→ كل الشيوخ</a></div></section>'
+    body: '<section style="max-width:820px;margin:0 auto;padding:22px 18px 40px;line-height:2;color:#17303a">'
+      + '<h1 style="font-size:1.7rem;margin:0 0 16px;color:#0f766e">' + esc(title) + '</h1>'
+      + '<div style="font-size:1.05rem">' + bodyHtml + '</div>'
+      + '<div class="links" style="margin-top:22px"><a class="btn" href="/">→ الرئيسية</a><a class="btn" href="/sheikh/">→ كل الشيوخ</a></div></section>'
   });
 }
 
