@@ -15,4 +15,18 @@ if [ -f removed.txt ]; then
     grep -qF "${line%% *}" _redirects || printf '%s\n' "$line" >> _redirects
   done < removed.txt
 fi
+# بوابة النشر: اقرأ رقم النشرة الحالية دلوقتي، ووقف لو اتغيّر قبل الرفع
+proj_state() {
+  curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+    "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/shuyukh" \
+  | python3 -c "import sys,json;r=json.load(sys.stdin).get('result') or {};print((r.get('canonical_deployment') or {}).get('short_id',''))"
+}
+BASE_DEPLOY="$(proj_state)"
+echo "النشرة الحالية قبل الرفع: ${BASE_DEPLOY:-?}"
+
+CUR_DEPLOY="$(proj_state)"
+if [ -n "$BASE_DEPLOY" ] && [ "$CUR_DEPLOY" != "$BASE_DEPLOY" ]; then
+  echo "توقّف: النشرة اتغيرت من $BASE_DEPLOY إلى $CUR_DEPLOY — حد تاني نشر في نفس الوقت. ابدأ من الأول."
+  exit 2
+fi
 npx --yes wrangler@3 pages deploy . --project-name shuyukh --branch main --commit-dirty=true
